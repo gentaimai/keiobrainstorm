@@ -7,10 +7,12 @@
 <title>勧誘部隊 ブレインストーミング</title>
 <style>
 :root{
-  --navy:#0f2a3f;--ink:#1b3347;--muted:#5d7385;--faint:#9aaebd;--line:#d3e2ec;
-  --blue:#0077b6;--blue-d:#005b8f;--aqua:#00a6cc;--aqua-s:#e2f4fa;--paper:#f4f9fc;
-  --amber:#b45f00;--amber-s:#fff3d6;--red:#d62828;--red-s:#fde7e7;--green:#13803b;
-  --y:#fde68a;--y-e:#d9a400;--b:#bfdbfe;--b-e:#3b82f6;--p:#fbcfe8;--p-e:#d63384;
+  --navy:#0b2540;--ink:#14324a;--muted:#557086;--faint:#95aebf;--line:#cfe3ee;
+  --blue:#0077b6;--blue-d:#005b8f;--aqua:#00a6cc;--aqua-s:#e0f4fa;--paper:#f3fafd;--water:#eaf7fc;
+  --amber:#b45f00;--amber-s:#fff3d6;--red:#d62828;--red-s:#fde7e7;--green:#13803b;--score:#ffd84d;
+  --tile:rgba(0,119,182,.07);
+  /* コースロープ（赤・白・青のフロート） */
+  --rope:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(0,0,0,.22)),repeating-linear-gradient(90deg,#e63946 0 30px,#b8222e 30px 32px,#fff 32px 62px,#c9d6e0 62px 64px,#1e5bd6 64px 94px,#163f97 94px 96px,#fff 96px 126px,#c9d6e0 126px 128px);
   --font:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo","Yu Gothic","YuGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
   --num:"Helvetica Neue",Arial,"Noto Sans",sans-serif;
 }
@@ -22,89 +24,67 @@ body.idle{cursor:none}
 button{font-family:var(--font);cursor:pointer}
 p{margin:0}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#fff;overflow:hidden}
-.slide{position:absolute;inset:0;padding:60px 96px 118px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+/* プールの床のタイル */
+.slide{position:absolute;inset:0;padding:64px 96px 118px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s;background-color:#f6fcfe;background-image:linear-gradient(var(--tile) 2px,transparent 2px),linear-gradient(90deg,var(--tile) 2px,transparent 2px);background-size:60px 60px}
+.slide::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--rope);box-shadow:0 3px 6px rgba(0,0,0,.12)}
 .slide.active{opacity:1;visibility:visible}
 .head{flex:none;margin-bottom:34px}
-.kicker{font-size:26px;font-weight:700;color:var(--aqua);letter-spacing:.08em}
+.kicker{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:800;color:var(--aqua);letter-spacing:.08em}
+.kicker::before{content:"";flex:none;width:44px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 16'%3E%3Cpath d='M2 10c5-7 10-7 14 0s9 7 14 0 9-7 12-2' fill='none' stroke='%2300a6cc' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
 .head h2{margin:6px 0 0;font-size:62px;line-height:1.2;font-weight:800;color:var(--navy)}
 .body{flex:1;min-height:0}
 .cols-2{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:28px}
-.card{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:28px 36px}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:28px 36px;box-shadow:0 6px 18px rgba(11,37,64,.06)}
 .label{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;color:var(--blue);margin-bottom:14px}
 .label::before{content:"";flex:none;width:10px;height:30px;border-radius:5px;background:var(--aqua)}
 .big{font-size:44px;line-height:1.5;font-weight:800;color:var(--navy)}
-ul.goal,ul.dots,ul.check,ul.legend,ul.members{margin:0;padding:0;list-style:none}
-ul.goal li,ul.dots li{position:relative;padding-left:44px;font-size:36px;line-height:1.5;margin:8px 0}
-ul.goal li::before,ul.dots li::before{content:"";position:absolute;left:6px;top:.5em;width:18px;height:18px;border-radius:50%;background:var(--aqua)}
+ul.goal,ul.items,ul.members{margin:0;padding:0;list-style:none}
+ul.goal li,ul.items li{position:relative;padding-left:46px;font-size:36px;line-height:1.5;margin:8px 0}
+ul.goal li::before,ul.items li::before{content:"";position:absolute;left:4px;top:.4em;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fff 0 16%,transparent 18%),var(--aqua);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 ol.rules{margin:0;padding:0;list-style:none;counter-reset:r}
 ol.rules li{counter-increment:r;display:grid;grid-template-columns:56px 1fr;column-gap:22px;padding:18px 0;border-top:2px dashed var(--line)}
 ol.rules li:first-child{border-top:0;padding-top:4px}
-ol.rules li::before{content:counter(r);grid-row:span 2;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;font:800 32px/56px var(--num);text-align:center;margin-top:2px}
+ol.rules li::before{content:counter(r);grid-row:span 2;width:56px;height:56px;border-radius:12px;background:var(--blue);color:#fff;font:800 32px/56px var(--num);text-align:center;margin-top:2px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
 ol.rules b{font-size:40px;line-height:1.35;color:var(--navy)}
 ol.rules span{font-size:29px;line-height:1.45;color:var(--muted);margin-top:4px}
-ol.agenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:1500px}
-ol.agenda li{display:flex;align-items:center;gap:26px;height:80px;padding:0 30px;border-radius:18px;font-size:36px;font-weight:700;color:var(--navy)}
-ol.agenda time{flex:none;width:110px;font:800 40px var(--num);color:var(--blue);font-variant-numeric:tabular-nums}
-ol.agenda li.gw{background:var(--aqua-s)}
-ol.agenda .tag{font:800 28px var(--num);background:var(--blue);color:#fff;border-radius:10px;padding:4px 14px}
-ol.agenda .who{margin-left:auto;font-size:28px;font-weight:700;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:4px 22px;background:#fff}
-ol.agenda li.end{color:var(--muted)}
-ol.agenda li.end time{color:var(--faint)}
-.group{padding:30px 40px}
+/* アジェンダ＝プールのコース。コースの間にロープ */
+ol.agenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-width:1500px;counter-reset:a;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,#d4f0fa,#b9e5f6);box-shadow:inset 0 0 0 3px #a9daee}
+ol.agenda li{counter-increment:a;position:relative;display:flex;align-items:center;gap:26px;height:96px;padding:0 34px;font-size:40px;font-weight:800;color:var(--navy)}
+ol.agenda li:not(:last-child)::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:10px;background:var(--rope);z-index:1}
+ol.agenda li::before{content:counter(a);flex:none;width:60px;height:60px;border-radius:12px;background:#fff;color:var(--navy);font:800 32px/60px var(--num);text-align:center;box-shadow:0 3px 0 rgba(11,37,64,.18)}
+ol.agenda li.gw{background:rgba(255,255,255,.28)}
+ol.agenda .tag{font:800 30px var(--num);background:var(--blue);color:#fff;border-radius:10px;padding:4px 14px}
+.group{position:relative;overflow:hidden;padding:30px 40px 44px}
+.group::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--rope)}
 .group-name{display:flex;align-items:center;gap:20px;font-size:48px;font-weight:800;color:var(--navy);margin-bottom:18px}
-.group-name small{font-size:28px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:4px 20px}
-.group.b .group-name small{background:var(--aqua)}
+.group-name::before{content:"";flex:none;width:16px;height:46px;border-radius:8px;background:var(--blue)}
+.group.b .group-name::before{background:var(--aqua)}
 ul.members{display:grid;gap:14px}
-ul.members li{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 24px;min-height:82px}
-ul.members li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--line)}
-ul.members .edit{flex:1}
-.note-line{margin-top:30px;font-size:28px;color:var(--muted)}
-.edit{outline:none;border-radius:8px;min-width:2em;white-space:pre-wrap;display:inline-block}
-.edit.inline{display:inline;min-width:0}
-body:not(.idle) .edit:hover{box-shadow:inset 0 0 0 2px var(--line)}
-.edit:focus{box-shadow:inset 0 0 0 3px var(--aqua)!important;background:#fff}
-.edit:empty::before{content:attr(data-ph);color:#a9b8c4}
-.board{border:8px solid var(--navy);border-radius:18px;background:#fff;display:grid;grid-template-columns:1fr 1fr;height:460px}
-.board .half{padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-.board .half+.half{border-left:4px dashed var(--line)}
-.board .half>b{font-size:34px;color:var(--navy)}
-.gwbox{width:100%;font-size:30px;font-weight:800;border-radius:14px;padding:16px 12px;color:var(--navy)}
-.gwbox.y{background:var(--y);border:3px solid var(--y-e)}
-.gwbox.bl{background:var(--b);border:3px solid var(--b-e)}
-.gwbox.vote{background:#fff;border:3px solid var(--red)}
-.gwbox.frame{background:#fff;border:3px solid var(--navy)}
-.board .arrow{font-size:28px;color:var(--faint);line-height:1}
-.legs{display:flex;justify-content:space-between;padding:0 90px}
-.legs i{width:14px;height:44px;background:var(--navy);border-radius:0 0 6px 6px}
-.caption{font-size:30px;font-weight:700;color:var(--muted);text-align:center;margin-top:10px}
-.note{display:inline-block;flex:none;width:44px;height:44px;border-radius:4px;vertical-align:middle;box-shadow:0 3px 0 rgba(0,0,0,.08)}
-.note.yellow{background:var(--y);border:2px solid var(--y-e)}
-.note.blue{background:var(--b);border:2px solid var(--b-e)}
-.note.pink{background:var(--p);border:2px solid var(--p-e)}
-.note.sm{width:28px;height:28px;margin:0 8px 4px 2px}
-ul.legend{display:grid;gap:16px}
-ul.legend li{display:flex;align-items:center;gap:20px;font-size:36px}
-ul.legend b{display:inline-block;min-width:3.2em;color:var(--navy)}
-.tablewrap{border:2px solid var(--line);border-radius:22px;overflow:hidden}
-table.gap{border-collapse:collapse;width:100%;font-size:40px;font-weight:700;color:var(--navy)}
-table.gap th,table.gap td{padding:20px 28px;text-align:center;border-bottom:2px solid var(--line)}
-table.gap tr:last-child>*{border-bottom:0}
-table.gap thead th{font-size:30px;color:var(--muted);background:var(--paper)}
-table.gap tbody th{font-size:34px;color:#fff;background:var(--blue);width:200px}
-table.gap .diff{color:var(--red)}
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.how-grid>div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 22px;min-height:150px;display:flex;flex-direction:column;gap:6px}
-.how-grid b{font-size:30px;color:var(--blue)}
-.how-grid .edit{display:block;font-size:30px;line-height:1.45;min-height:1.45em}
+ul.members li{display:flex;align-items:center;gap:18px;font-size:44px;font-weight:800;color:var(--navy);background:var(--water);border:2px solid var(--line);border-radius:16px;padding:12px 28px;min-height:86px}
+ul.members li::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fff 0 16%,transparent 18%),var(--aqua);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+ul.members.rolling li{color:var(--faint)}
+ul.members.flash{animation:flash .6s ease}
+.shuffle-row{display:flex;justify-content:center;margin-top:36px}
+.shuffle{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:800;color:#fff;background:linear-gradient(180deg,#16a9d8,#0077b6);border:0;border-radius:999px;padding:20px 72px;box-shadow:0 6px 0 var(--blue-d),0 12px 24px rgba(0,119,182,.25)}
+.shuffle::before{content:"";width:52px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 20'%3E%3Cpath d='M2 12c6-8 12-8 16 0s10 8 16 0 10-8 16-1' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
+.shuffle:disabled{opacity:.6;cursor:default}
+/* 表紙と区切りのページ：上から見たプールのコース */
+.title-slide,.divider{background-color:#bfeaf8;background-image:linear-gradient(rgba(255,255,255,.5) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.5) 2px,transparent 2px),linear-gradient(180deg,#effbff 0%,#c2ebf8 50%,#8fd6f0 100%);background-size:60px 60px,60px 60px,100% 100%}
+.title-slide::before,.divider::before{top:246px;height:26px}
+.title-slide::after,.divider::after{content:"";position:absolute;left:0;right:0;top:808px;height:26px;background:var(--rope);box-shadow:0 3px 6px rgba(0,0,0,.15)}
+.divider{justify-content:center;align-items:center}
+.divider h2{position:relative;margin:0 0 70px;font-size:120px;font-weight:900;color:var(--navy)}
+.divider h2::after{content:"";position:absolute;left:50%;top:calc(100% + 30px);transform:translateX(-50%);width:820px;height:60px;opacity:.6;background:linear-gradient(var(--navy),var(--navy)) left center/100% 18px no-repeat,linear-gradient(var(--navy),var(--navy)) right center/18px 100% no-repeat}
 .gw .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.gw-no{display:inline-block;font:800 44px/1.2 var(--num);background:var(--blue);color:#fff;border-radius:14px;padding:4px 18px;margin-right:22px;vertical-align:6px}
+.gw-no{display:inline-block;font:800 44px/1.2 var(--num);background:#fff;color:var(--blue);border:4px solid var(--blue);border-radius:14px;padding:0 16px;margin-right:22px;vertical-align:6px;box-shadow:0 5px 0 var(--blue-d)}
 .chips{display:flex;gap:12px;justify-content:flex-end;padding-bottom:10px}
 .chip{font-size:26px;font-weight:700;color:var(--blue-d);background:var(--aqua-s);border-radius:999px;padding:8px 20px;white-space:nowrap}
 .chip.dark{background:var(--navy);color:#fff}
 .gw-body{display:grid;grid-template-columns:1fr 640px;gap:44px;align-items:start}
 .gw-main{display:flex;flex-direction:column;gap:20px;min-width:0}
-.odai{background:var(--navy);color:#fff;border-radius:24px;padding:22px 34px 24px}
+.odai{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3a5e 0%,#0a6aa8 100%);color:#fff;border-radius:24px;padding:22px 34px 34px;box-shadow:0 8px 20px rgba(11,37,64,.18)}
+.odai::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;opacity:.22;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 18'%3E%3Cpath d='M0 9Q10 0 20 9T40 9T60 9T80 9V18H0Z' fill='%23fff'/%3E%3C/svg%3E") repeat-x 0 0/80px 18px}
 .odai .label{color:#8fe3f7;margin-bottom:8px}
 .odai .label::before{background:#8fe3f7}
 .odai p{font-size:46px;font-weight:800;line-height:1.4}
@@ -112,8 +92,8 @@ table.gap .diff{color:var(--red)}
 .hints{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .hints>span{font-size:26px;font-weight:800;color:var(--amber);margin-right:4px}
 .hints em{font-style:normal;font-size:26px;font-weight:700;background:var(--amber-s);border-radius:12px;padding:6px 16px;color:#6b4200}
-ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-ol.steps>li{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:start;border:2px solid var(--line);border-radius:18px;padding:16px 22px;background:#fff;transition:background .2s,border-color .2s,opacity .2s}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ol.steps>li{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:start;border:2px solid var(--line);border-radius:18px;padding:12px 22px;background:#fff;transition:background .2s,border-color .2s,opacity .2s}
 ol.steps .min{font:800 30px/1.5 var(--num);text-align:center;background:var(--paper);border-radius:12px;color:var(--blue)}
 ol.steps .txt{font-size:32px;line-height:1.45;font-weight:700;color:var(--navy)}
 ol.steps .txt small{display:block;font-size:25px;font-weight:500;color:var(--muted);margin-top:2px}
@@ -121,76 +101,51 @@ ol.steps>li.active{border-color:var(--aqua);background:var(--aqua-s);box-shadow:
 ol.steps>li.active .min{background:var(--aqua);color:#fff}
 ol.steps>li.done{opacity:.5}
 ol.steps>li.done .min{background:var(--green);color:#fff}
-.rounds{display:inline-flex;gap:10px;margin-left:16px;vertical-align:2px}
-.rounds i{width:24px;height:24px;border-radius:50%;border:3px solid var(--b-e);background:#fff}
-.rounds i.on{background:var(--b-e)}
-.rounds i.now{box-shadow:0 0 0 5px rgba(59,130,246,.3)}
 .gw-side{display:flex;flex-direction:column;gap:20px}
-.side-card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 24px 18px}
+.side-card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 24px 20px;box-shadow:0 6px 18px rgba(11,37,64,.06)}
 .side-card .label{font-size:24px;margin-bottom:10px}
 .side-card .label::before{height:24px}
-table.gap.mini{font-size:26px}
-table.gap.mini th,table.gap.mini td{padding:8px 12px;background:none}
-table.gap.mini th{font-size:24px;color:var(--blue);width:96px;text-align:left}
-.rotate{display:flex;gap:10px}
-.rotate span{flex:1;background:var(--b);border:2px solid var(--b-e);border-radius:10px;text-align:center;font-size:24px;font-weight:800;padding:8px 0;color:#1e3a8a}
-.rotate-cap,.votes-cap{font-size:24px;color:var(--muted);text-align:center;margin-top:10px}
-.votes{display:flex;gap:16px;justify-content:center}
-.votes i{width:44px;height:44px;border-radius:50%;background:var(--red)}
-.linkbtn{font-size:30px;font-weight:800;border:3px solid var(--blue);color:var(--blue);background:#fff;border-radius:18px;padding:16px 22px}
-.timer{background:#fff;border:4px solid var(--navy);border-radius:28px;padding:22px 28px 24px;text-align:center;transition:background .3s,border-color .3s}
+.side-text{font-size:30px;font-weight:700;line-height:1.5;color:var(--navy)}
+.write{padding:20px 32px 22px}
+.write .label{margin-bottom:6px}
+ul.items{columns:2;column-gap:40px}
+ul.items li{break-inside:avoid;font-size:32px;font-weight:700;color:var(--navy);margin:6px 0}
+/* タイマー：プールの電光掲示板 */
+.timer{background:linear-gradient(180deg,#123a5c,#0b2540);border:4px solid #0b2540;border-radius:28px;padding:22px 28px 24px;text-align:center;color:#fff;box-shadow:0 12px 28px rgba(11,37,64,.28);transition:background .3s,border-color .3s}
 .t-step{display:flex;justify-content:center;align-items:baseline;gap:14px;min-height:46px}
-.t-no{font-size:26px;font-weight:700;color:var(--muted)}
-.t-label{font-size:32px;font-weight:800;color:var(--navy)}
-.t-digits{font:800 168px/1.05 var(--num);font-variant-numeric:tabular-nums;color:var(--navy);margin:4px 0}
-.t-total{font-size:28px;color:var(--muted)}
-.t-total b{font-family:var(--num);color:var(--ink)}
+.t-no{font-size:26px;font-weight:700;color:#8fd3ea}
+.t-label{font-size:32px;font-weight:800;color:#fff}
+.t-digits{font:800 168px/1.05 var(--num);font-variant-numeric:tabular-nums;color:var(--score);margin:4px 0;text-shadow:0 0 22px rgba(255,216,77,.45)}
+.t-total{font-size:28px;color:#a9cadb}
+.t-total b{font-family:var(--num);color:#fff}
 .t-bar{display:flex;gap:6px;height:18px;margin:16px 0 18px}
-.t-bar .seg{background:var(--line);border-radius:9px;overflow:hidden}
-.t-bar .seg i{display:block;height:100%;width:0;background:var(--aqua)}
+.t-bar .seg{background:rgba(255,255,255,.16);border-radius:9px;overflow:hidden}
+.t-bar .seg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua),#7fe3ff)}
 .t-ctrl{display:flex;gap:12px;justify-content:center}
 .t-ctrl+.t-ctrl{margin-top:12px}
-.timer button{font-size:27px;font-weight:800;border-radius:14px;padding:12px 20px;background:var(--paper);color:var(--navy);border:2px solid var(--line)}
-.timer button.t-play{background:var(--blue);border-color:var(--blue);color:#fff;min-width:250px}
+.timer button{font-size:27px;font-weight:800;border-radius:14px;padding:12px 20px;background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.25)}
+.timer button.t-play{background:var(--score);border-color:var(--score);color:var(--navy);min-width:250px}
 .timer button:disabled{opacity:.45;cursor:default}
-.timer[data-state=paused] .t-digits{color:var(--faint)}
-.timer[data-state=warn]{border-color:var(--amber);background:var(--amber-s)}
-.timer[data-state=warn] .t-digits{color:var(--amber)}
-.timer[data-state=danger]{border-color:var(--red);background:var(--red-s)}
-.timer[data-state=danger] .t-digits{color:var(--red)}
+.timer[data-state=paused] .t-digits{color:#7f98aa;text-shadow:none}
+.timer[data-state=warn]{border-color:#ffb020}
+.timer[data-state=warn] .t-digits{color:#ffb020;text-shadow:0 0 22px rgba(255,176,32,.5)}
+.timer[data-state=danger]{border-color:#ff5a5a}
+.timer[data-state=danger] .t-digits{color:#ff6b6b;text-shadow:0 0 22px rgba(255,90,90,.6)}
 .timer[data-state=done]{border-color:var(--red);background:var(--red)}
-.timer[data-state=done] .t-digits,.timer[data-state=done] .t-label,.timer[data-state=done] .t-total{color:#fff}
+.timer[data-state=done] .t-digits{color:#fff;text-shadow:none}
 .timer[data-state=done] .t-main{display:none}
 .timer.flash{animation:flash .9s ease}
 @keyframes flash{0%,100%{transform:scale(1)}35%{transform:scale(1.04)}}
-.sheet{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr 1.4fr 1fr;gap:16px;height:100%}
-.sheet>div{border:3px solid var(--navy);border-radius:18px;padding:14px 24px;background:#fff;display:flex;flex-direction:column}
-.sheet b{font-size:34px;line-height:1.3;color:var(--navy)}
-.sheet span{font-size:26px;color:var(--muted);margin-top:4px}
-.sheet .w2{grid-column:span 2}
-.sheet .w4{grid-column:span 4}
-.sheet .first{background:var(--aqua-s);border-color:var(--aqua)}
-.timeline{flex:1;display:flex;align-items:center;gap:24px}
-.timeline .end{font-size:30px;font-weight:800;color:var(--navy);margin:0}
-.timeline .track{flex:1;display:flex;justify-content:space-around;align-items:flex-end;border-bottom:4px dashed var(--line);padding-bottom:10px}
-.timeline .note{width:76px;height:58px}
-ol.flow{list-style:none;margin:0;padding:0;counter-reset:f;display:flex;flex-direction:column;gap:16px}
-ol.flow li{counter-increment:f;display:flex;align-items:center;gap:22px;font-size:36px;line-height:1.45;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 26px}
-ol.flow li::before{content:counter(f);flex:none;width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font:800 32px/60px var(--num);text-align:center}
-ul.check li{display:flex;align-items:center;gap:18px;font-size:36px;font-weight:700;color:var(--navy);padding:14px 0;border-top:2px dashed var(--line)}
-ul.check li:first-child{border-top:0}
-ul.check li::before{content:"";flex:none;width:34px;height:34px;border:4px solid var(--aqua);border-radius:8px;background:#fff}
-.fs-row{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:baseline;padding:14px 0;border-top:2px dashed var(--line)}
-.fs-row b{font-size:28px;color:var(--blue)}
-.fs-row .edit{display:block;font-size:34px;font-weight:700;line-height:1.45;color:var(--navy)}
-.thanks{margin-top:34px;text-align:center;font-size:38px;font-weight:800;color:var(--navy)}
-#foot{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:22px;color:var(--faint);z-index:5}
+
+#foot{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:flex-end;align-items:center;font-size:22px;color:var(--faint);z-index:5}
 #foot .navs{display:flex;align-items:center;gap:14px}
 #foot button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--muted);font:800 26px/1 var(--num);transition:opacity .3s}
 body.idle #foot button{opacity:0}
 #pageno{font-family:var(--num);font-variant-numeric:tabular-nums;min-width:90px;text-align:center}
-#prog{position:absolute;left:0;bottom:0;height:8px;width:0;background:linear-gradient(90deg,var(--blue),var(--aqua));transition:width .3s;z-index:5}
-body.is-title #foot,body.is-title #prog{display:none}
+/* 下のコースロープと、ページに合わせて進むスイマー */
+#prog{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--rope);z-index:5}
+#swimmer{position:absolute;left:96px;bottom:14px;width:88px;height:44px;z-index:6;transition:left .6s ease}
+body.is-title #foot,body.is-title #prog,body.is-title #swimmer{display:none}
 #badge{position:absolute;top:24px;right:28px;z-index:20;display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;border-radius:999px;padding:10px 14px 10px 26px;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 #badge[hidden]{display:none}
 #badge .b-step{font-weight:700;opacity:.85}
@@ -198,8 +153,8 @@ body.is-title #foot,body.is-title #prog{display:none}
 #badge .b-go{font-size:22px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 14px}
 #badge[data-state=warn]{background:var(--amber)}
 #badge[data-state=done]{background:var(--red)}
-#banner{position:absolute;left:50%;top:22px;transform:translate(-50%,-160%);z-index:30;background:var(--aqua);color:#fff;font-size:44px;font-weight:800;border-radius:24px;padding:18px 48px;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:transform .35s ease;white-space:nowrap;pointer-events:none}
-#banner.show{transform:translate(-50%,0)}
+#banner{position:absolute;left:50%;top:22px;transform:translate(-50%,-160%);z-index:30;background:var(--aqua);color:#fff;font-size:44px;font-weight:800;border-radius:24px;padding:18px 48px;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;transition:transform .35s ease,opacity .35s;white-space:nowrap;pointer-events:none}
+#banner.show{transform:translate(-50%,0);opacity:1}
 #banner.end{background:var(--red)}
 #help{position:absolute;inset:0;z-index:40;background:rgba(10,26,38,.72);display:none;align-items:center;justify-content:center}
 #help.show{display:flex}
@@ -213,28 +168,35 @@ body.is-title #foot,body.is-title #prog{display:none}
 .help-btns{display:flex;gap:16px;justify-content:flex-end;margin-top:24px}
 .help-btns button{font-size:28px;font-weight:800;border-radius:14px;padding:12px 24px;border:2px solid var(--line);background:var(--paper);color:var(--navy)}
 .help-btns #clearAll{color:var(--red);border-color:#f3c1c1}
-.title-slide{justify-content:center;padding:0 150px 200px;background:linear-gradient(180deg,#fff 0%,#eaf7fc 100%)}
-.title-kicker{font-size:38px;font-weight:800;color:var(--aqua);letter-spacing:.14em}
-.title-slide h1{margin:18px 0 30px;font-size:112px;line-height:1.2;font-weight:900;color:var(--navy)}
-.title-sub{font-size:46px;font-weight:700;color:var(--blue)}
-.title-by{font-size:34px;color:var(--muted);margin-top:22px}
-.waves{position:absolute;left:0;bottom:0;width:100%;height:260px}
-@media (prefers-reduced-motion:reduce){.slide,#banner,#prog,.timer{transition:none}.timer.flash{animation:none}}
+.title-slide{justify-content:center;padding:0 150px}
+.title-slide h1{margin:0 0 30px;font-size:112px;line-height:1.2;font-weight:900;color:var(--navy)}
+.title-sub{align-self:flex-start;font-size:44px;font-weight:800;color:#fff;background:var(--blue);border-radius:999px;padding:10px 38px;box-shadow:0 5px 0 var(--blue-d)}
+.title-swimmer{position:absolute;right:130px;top:400px;width:540px;height:270px}
+.bubbles i{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.9);background:rgba(255,255,255,.3)}
+@media (prefers-reduced-motion:reduce){.slide,#banner,#swimmer,.timer{transition:none}.timer.flash,ul.members.flash{animation:none}}
 </style>
 </head>
 <body>
 <div id="stage">
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sw" viewBox="0 0 240 120">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M112 70 Q150 -6 222 60" stroke="currentColor" stroke-width="15"/>
+      <path d="M58 80 L166 66" stroke="currentColor" stroke-width="22"/>
+      <path d="M58 80 L18 88" stroke="currentColor" stroke-width="14"/>
+      <path d="M0 96 q20-14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" style="stroke:var(--wave,#fff)" stroke-width="8"/>
+      <path d="M20 114 q20-12 40 0 t40 0 t40 0 t40 0 t40 0" style="stroke:var(--wave,#fff)" stroke-width="6" opacity=".6"/>
+    </g>
+    <circle cx="186" cy="58" r="17" fill="currentColor"/>
+  </symbol>
+</svg>
+
 <section class="slide title-slide" data-title="表紙">
-  <div class="title-kicker">水泳部 勧誘部隊</div>
   <h1>今シーズンの<br>勧誘企画をつくろう</h1>
-  <p class="title-sub">ブレインストーミング（2時間）</p>
-  <p class="title-by">進行：今井</p>
-  <svg class="waves" viewBox="0 0 1920 260" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 120 C240 60 480 180 720 120 S1200 60 1440 120 S1800 180 1920 120 V260 H0 Z" fill="#c9eef8"/>
-    <path d="M0 170 C260 110 520 230 780 170 S1300 110 1560 170 S1820 220 1920 180 V260 H0 Z" fill="#5cc8e6"/>
-    <path d="M0 215 C300 175 600 255 900 215 S1500 175 1920 215 V260 H0 Z" fill="#0077b6"/>
-  </svg>
+  <p class="title-sub">ブレインストーミング</p>
+  <svg class="title-swimmer" style="color:#0077b6;--wave:#fff" aria-hidden="true"><use href="#sw"/></svg>
+  <div class="bubbles" aria-hidden="true"><i style="left:1752px;top:452px;width:34px;height:34px"></i><i style="left:1796px;top:404px;width:22px;height:22px"></i><i style="left:1738px;top:392px;width:16px;height:16px"></i></div>
 </section>
 
 <section class="slide" data-title="目的とルール">
@@ -243,13 +205,13 @@ body.is-title #foot,body.is-title #prog{display:none}
     <div class="stack">
       <div class="card">
         <div class="label">目的</div>
-        <p class="big">1年生が中心となって、今シーズン（<span class="edit inline" data-key="deadline" data-single>〇月</span>まで）に実行する勧誘企画を考え、行動に移せる状態にする</p>
+        <p class="big">今シーズンに実行する勧誘企画を考え、行動に移せる状態にする</p>
       </div>
       <div class="card">
         <div class="label">今日のゴール</div>
         <ul class="goal">
-          <li>勧誘企画 2つ（各グループ1つ）</li>
-          <li>それぞれの実行計画（だれが・何を・いつまでに）</li>
+          <li>勧誘企画 2つ以上</li>
+          <li>それぞれの具体的な実行計画</li>
           <li>今すぐ始める「最初の一歩」</li>
         </ul>
       </div>
@@ -267,17 +229,16 @@ body.is-title #foot,body.is-title #prog{display:none}
 </section>
 
 <section class="slide" data-title="今日の流れ">
-  <header class="head"><div class="kicker">はじめに</div><h2>今日の流れ（2時間）</h2></header>
+  <header class="head"><div class="kicker">はじめに</div><h2>アジェンダ</h2></header>
   <div class="body">
     <ol class="agenda">
-      <li><time>0:00</time>はじめに（目的・やること・ルール・グループ分け）</li>
-      <li><time>0:10</time>目標と現状<span class="who">2年リーダー</span></li>
-      <li class="gw"><time>0:25</time><span class="tag">GW1</span>何が足りない？</li>
-      <li class="gw"><time>0:45</time><span class="tag">GW2</span>課題と解決アイデア</li>
-      <li class="gw"><time>1:05</time><span class="tag">GW3</span>やってみたい案を選ぶ</li>
-      <li class="gw"><time>1:15</time><span class="tag">GW4</span>実現プランをつくる</li>
-      <li><time>1:45</time>発表<span class="who">各グループの1年生</span></li>
-      <li class="end"><time>2:00</time>おわり</li>
+      <li>はじめに</li>
+      <li>目標と現状</li>
+      <li class="gw"><span class="tag">GW1</span>課題を見つける</li>
+      <li class="gw"><span class="tag">GW2</span>解決するアイデアを考える</li>
+      <li class="gw"><span class="tag">GW3</span>実行するアイデアを選ぶ</li>
+      <li class="gw"><span class="tag">GW4</span>選んだアイデアの計画を考える</li>
+      <li>発表</li>
     </ol>
   </div>
 </section>
@@ -287,246 +248,117 @@ body.is-title #foot,body.is-title #prog{display:none}
   <div class="body">
     <div class="cols-2">
       <div class="card group">
-        <div class="group-name">Aグループ<small>ボードの表</small></div>
-        <ul class="members">
-          <li><span class="edit" data-key="ga1" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="ga2" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="ga3" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="ga4" data-single data-ph="（名前）"></span></li>
-        </ul>
+        <div class="group-name">Aグループ</div>
+        <ul class="members" data-group="A"><li>？</li><li>？</li><li>？</li><li>？</li></ul>
       </div>
       <div class="card group b">
-        <div class="group-name">Bグループ<small>ボードの裏</small></div>
-        <ul class="members">
-          <li><span class="edit" data-key="gb1" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="gb2" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="gb3" data-single data-ph="（名前）"></span></li>
-          <li><span class="edit" data-key="gb4" data-single data-ph="（名前）"></span></li>
-        </ul>
+        <div class="group-name">Bグループ</div>
+        <ul class="members" data-group="B"><li>？</li><li>？</li><li>？</li><li>？</li></ul>
       </div>
     </div>
-    <p class="note-line">くじで決めるとき：リーダー用（A・B）／2年用（A・B）／1年用（A・A・B・B）の3種類に分けて引く</p>
+    <div class="shuffle-row"><button type="button" id="shuffleBtn" class="shuffle">シャッフル</button></div>
   </div>
 </section>
 
-<section class="slide" data-title="ボードと付箋">
-  <header class="head"><div class="kicker">はじめに</div><h2>ボードと付箋の使い方</h2></header>
-  <div class="body cols-2">
-    <div>
-      <div class="board">
-        <div class="half"><b>左半分</b><div class="gwbox y">GW1　足りないもの</div><div class="arrow">▼</div><div class="gwbox frame">GW4　企画シート</div></div>
-        <div class="half"><b>右半分</b><div class="gwbox bl">GW2　アイデア（4列）</div><div class="arrow">▼</div><div class="gwbox vote">GW3　投票</div></div>
-      </div>
-      <div class="legs"><i></i><i></i></div>
-      <p class="caption">Aグループは表、Bグループは裏を使う</p>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="label">付箋の色</div>
-        <ul class="legend">
-          <li><i class="note yellow"></i><span><b>黄</b>足りないもの（GW1）</span></li>
-          <li><i class="note blue"></i><span><b>青</b>アイデア（GW2）</span></li>
-          <li><i class="note pink"></i><span><b>ピンク</b>段取り（GW4）</span></li>
-        </ul>
-      </div>
-      <div class="card">
-        <div class="label">書き方</div>
-        <ul class="dots"><li>1枚に1つ</li><li>太く、短く書く</li><li>書くのは手元。貼るときだけボードへ</li></ul>
-      </div>
-    </div>
-  </div>
+<section class="slide divider" data-title="目標と現状">
+  <h2>目標と現状</h2>
 </section>
 
-<section class="slide" data-title="目標と現状">
-  <header class="head"><div class="kicker">2年リーダー</div><h2>目標と現状</h2></header>
-  <div class="body stack">
-    <div class="tablewrap">
-      <table class="gap">
-        <thead><tr><th></th><th>目標</th><th>現状</th><th>差</th></tr></thead>
-        <tbody>
-          <tr><th>チーム</th><td><span class="edit" data-key="team_goal" data-single>総合8位以上</span></td><td><span class="edit" data-key="team_now" data-single>総合15位</span></td><td class="diff"><span class="edit" data-key="team_gap" data-single>▲7位（あと100点）</span></td></tr>
-          <tr><th>勧誘</th><td><span class="edit" data-key="rec_goal" data-single>4人/年 合格</span></td><td><span class="edit" data-key="rec_now" data-single>1人</span></td><td class="diff"><span class="edit" data-key="rec_gap" data-single>▲3人</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <div class="label">今の勧誘のやり方</div>
-      <div class="how-grid">
-        <div><b>いつ</b><span class="edit" data-key="how_when" data-ph="（記入）"></span></div>
-        <div><b>だれに</b><span class="edit" data-key="how_who" data-ph="（記入）"></span></div>
-        <div><b>何を</b><span class="edit" data-key="how_what" data-ph="（記入）"></span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide gw" data-title="GW1" data-gw="GW1" data-phases='[{"m":5,"t":"黙って書く","s":0},{"m":10,"t":"読み上げて貼る","s":1},{"m":5,"t":"囲んで名前をつける","s":2}]'>
+<section class="slide gw" data-title="GW1" data-gw="GW1" data-phases='[{"m":15,"t":"書いて、説明しながら貼る","s":0},{"m":5,"t":"まとめて整理する","s":1,"say":"最後の5分：似たものをまとめて整理"}]'>
   <header class="head">
-    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW1</span>何が足りない？</h2></div>
-    <div class="chips"><span class="chip dark">20分</span><span class="chip">付箋ブレスト → 仲間分け</span><span class="chip">ボードの左半分</span></div>
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW1</span>課題を見つける</h2></div>
+    <div class="chips"><span class="chip dark">20分</span></div>
   </header>
   <div class="body gw-body">
     <div class="gw-main">
       <div class="odai"><div class="label">お題</div><p>目標との差を埋めるには、何が足りない？</p></div>
       <div class="hints"><span>ヒント</span><em>どんな選手が足りない？</em><em>高校生に何が届いていない？</em><em>自分が高校生のとき、何で決めた？</em></div>
       <ol class="steps">
-        <li><span class="min">5分</span><span class="txt">黙って<i class="note yellow sm"></i>黄色の付箋に書く<small>1枚に1つ・1人6枚以上</small></span></li>
-        <li><span class="min">10分</span><span class="txt">1人1枚ずつ読み上げて、左半分に貼る<small>似たものは近くに・思いついたら足す</small></span></li>
-        <li><span class="min">5分</span><span class="txt">似たもの同士を囲んで、名前をつける</span></li>
+        <li><span class="min">15分</span><span class="txt">思いついたら付箋に書いて、みんなに説明しながら貼る<small>1枚に1つ・太く短く</small></span></li>
+        <li><span class="min">5分</span><span class="txt">似たものをまとめて、整理する<small>ペンで囲んで、名前をつける</small></span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW2" data-gw="GW2" data-phases='[{"m":20,"t":"アイデアをどんどん出す","s":0}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW2</span>解決するアイデアを考える</h2></div>
+    <div class="chips"><span class="chip dark">20分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>見つけた課題を、勧誘でどう解決する？<small>方法・予算は気にしない</small></p></div>
+      <div class="hints"><span>合言葉</span><em>この課題、こうしたら解決できそうじゃない？</em></div>
+      <ol class="steps">
+        <li><span class="min">20分</span><span class="txt">思いついたら付箋に書いて、説明しながら貼る<small>解決アイデアは多いほどOK</small></span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW3" data-gw="GW3" data-phases='[{"m":6,"t":"いいことを共有して選ぶ","s":0},{"m":4,"t":"実現の課題と方針","s":1,"say":"次のステップ：実現するうえでの課題と方針"}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW3</span>実行するアイデアを選ぶ</h2></div>
+    <div class="chips"><span class="chip dark">10分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>どのアイデアを実行する？</p></div>
+      <div class="hints"><span>合言葉</span><em>これができたら、こんなにいいことがある！</em></div>
+      <ol class="steps">
+        <li><span class="min">6分</span><span class="txt">実行できたら良くなることを共有して、アイデアを選ぶ</span></li>
+        <li><span class="min">4分</span><span class="txt">実現するうえでの課題と、解決の方針を考える<small>お金・制度など</small></span></li>
       </ol>
     </div>
     <aside class="gw-side">
       <div class="timer"></div>
       <div class="side-card">
-        <div class="label">目標との差</div>
-        <table class="gap mini"><tbody>
-          <tr><th>チーム</th><td class="sync" data-key="team_goal"></td><td class="sync diff" data-key="team_gap"></td></tr>
-          <tr><th>勧誘</th><td class="sync" data-key="rec_goal"></td><td class="sync diff" data-key="rec_gap"></td></tr>
-        </tbody></table>
+        <div class="label">迷ったら</div>
+        <p class="side-text">お金や制度で迷ったら、今井または松本に相談してもいいよ</p>
       </div>
     </aside>
   </div>
 </section>
 
-<section class="slide gw" data-title="GW2" data-gw="GW2" data-phases='[{"m":2,"t":"課題を書く","s":0},{"m":3,"t":"1回目","s":1,"r":1,"say":"スタート！ 1回目"},{"m":3,"t":"2回目","s":1,"r":2,"say":"右の列へ移動！ 2回目"},{"m":3,"t":"3回目","s":1,"r":3,"say":"右の列へ移動！ 3回目"},{"m":3,"t":"4回目：もし1億円あったら？","s":1,"r":4,"say":"右の列へ！ 4回目は「もし1億円あったら？」"},{"m":6,"t":"読み上げ","s":2,"say":"自分の列に戻って、読み上げ"}]'>
+<section class="slide gw" data-title="GW4" data-gw="GW4" data-phases='[{"m":25,"t":"分解して、具体的にする","s":0},{"m":5,"t":"発表の準備","s":1,"say":"最後の5分：発表の準備"}]'>
   <header class="head">
-    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW2</span>課題と解決アイデア</h2></div>
-    <div class="chips"><span class="chip dark">20分</span><span class="chip">ブレインライティング</span><span class="chip">ボードの右半分</span></div>
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW4</span>選んだアイデアの計画を考える</h2></div>
+    <div class="chips"><span class="chip dark">30分</span></div>
   </header>
   <div class="body gw-body">
     <div class="gw-main">
-      <div class="odai"><div class="label">お題</div><p>足りないものを、勧誘でどう埋める？<small>方法・予算は気にしない</small></p></div>
+      <div class="odai"><div class="label">お題</div><p>選んだアイデアを、具体的な案に落とし込もう</p></div>
       <ol class="steps">
-        <li><span class="min">2分</span><span class="txt">右半分を4列にして、気になる課題を各自1つ、列の一番上に書く<small>かぶってもOK</small></span></li>
-        <li><span class="min">12分</span><span class="txt">3分ごとに右の列へ（4回）<span class="rounds"><i></i><i></i><i></i><i></i></span><small><i class="note blue sm"></i>青の付箋で1〜3枚・のっかりOK・4回目は「もし1億円あったら？」</small></span></li>
-        <li><span class="min">6分</span><span class="txt">自分の列に戻り、1人1分半で読み上げる</span></li>
+        <li><span class="min">25分</span><span class="txt">アイデアを分解して、実現できる形にする<small>下の項目を書く</small></span></li>
+        <li><span class="min">5分</span><span class="txt">発表の準備<small>1年生が発表</small></span></li>
       </ol>
+      <div class="card write">
+        <div class="label">書くこと</div>
+        <ul class="items"><li>企画タイトル</li><li>解決する課題</li><li>実現できたら変わること</li><li>具体的なアクションプラン</li><li>「まず今日やること」</li></ul>
+      </div>
     </div>
     <aside class="gw-side">
       <div class="timer"></div>
-      <div class="side-card">
-        <div class="label">列を回る</div>
-        <div class="rotate"><span>列1</span><span>列2</span><span>列3</span><span>列4</span></div>
-        <p class="rotate-cap">3分ごとに右へ（右端の人は左端へ）</p>
-      </div>
     </aside>
   </div>
 </section>
 
-<section class="slide gw" data-title="GW3" data-gw="GW3" data-phases='[{"m":4,"t":"投票","s":0},{"m":3,"t":"話して選ぶ","s":1},{"m":1,"t":"Aグループの紹介","s":2,"say":"全体で紹介：Aグループ"},{"m":1,"t":"Bグループの紹介","s":2,"say":"全体で紹介：Bグループ"},{"m":1,"t":"かぶりの調整","s":2,"say":"かぶりがあれば調整"}]'>
-  <header class="head">
-    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW3</span>やってみたい案を選ぶ</h2></div>
-    <div class="chips"><span class="chip dark">10分</span><span class="chip">シール投票</span><span class="chip">ボードの右半分</span></div>
-  </header>
-  <div class="body gw-body">
-    <div class="gw-main">
-      <div class="odai"><div class="label">お題</div><p>やってみたい案はどれ？</p></div>
-      <ol class="steps">
-        <li><span class="min">4分</span><span class="txt">1人3票。「やってみたい」案に丸シールを貼る<small>なければペンで●・自分の案でもOK</small></span></li>
-        <li><span class="min">3分</span><span class="txt">票が多い案から話して、1つ以上選ぶ</span></li>
-        <li><span class="min">3分</span><span class="txt">選んだ案を、各グループ1分で全体に紹介<small>かぶったら調整</small></span></li>
-      </ol>
-    </div>
-    <aside class="gw-side">
-      <div class="timer"></div>
-      <div class="side-card">
-        <div class="label">1人3票</div>
-        <div class="votes"><i></i><i></i><i></i></div>
-        <p class="votes-cap">「やってみたい」案に貼る</p>
-      </div>
-    </aside>
-  </div>
-</section>
-
-<section class="slide gw" data-title="GW4" data-gw="GW4" data-phases='[{"m":5,"t":"枠を描いて、案を小さく","s":0},{"m":15,"t":"枠を埋める","s":1},{"m":5,"t":"最初の一歩を決める","s":2},{"m":5,"t":"発表の準備","s":3}]'>
-  <header class="head">
-    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW4</span>実現プランをつくる</h2></div>
-    <div class="chips"><span class="chip dark">30分</span><span class="chip">企画シート</span><span class="chip">ボードの左半分</span></div>
-  </header>
-  <div class="body gw-body">
-    <div class="gw-main">
-      <div class="odai"><div class="label">お題</div><p>選んだ案を、今シーズンにできる形にしよう</p></div>
-      <ol class="steps">
-        <li><span class="min">5分</span><span class="txt">付箋を撮影して端に重ね、企画シートの枠を描く<small>案は「お金をかけず、すぐ始めるなら？」で小さく</small></span></li>
-        <li><span class="min">15分</span><span class="txt">枠を埋める<small><i class="note pink sm"></i>段取りはピンクの付箋に1枚1作業・本番の日から逆に並べる</small></span></li>
-        <li><span class="min">5分</span><span class="txt">今すぐ始める「最初の一歩」を決める<small>だれが・今日なにを</small></span></li>
-        <li><span class="min">5分</span><span class="txt">発表の準備<small>1年生2人で分担</small></span></li>
-      </ol>
-    </div>
-    <aside class="gw-side">
-      <div class="timer"></div>
-      <button type="button" class="linkbtn" data-go="next">企画シートの見本を見る →</button>
-    </aside>
-  </div>
-</section>
-
-<section class="slide" data-title="企画シートの見本">
-  <header class="head"><div class="kicker">GW4</div><h2>企画シートの見本</h2></header>
-  <div class="body">
-    <div class="sheet">
-      <div class="w2"><b>企画名</b><span>ひと言で</span></div>
-      <div><b>だれに</b><span>どんな高校生に？</span></div>
-      <div><b>目標の数</b><span>何人に届ける？</span></div>
-      <div class="w2"><b>やること</b><span>何をする？</span></div>
-      <div><b>本番の日</b><span>いつやる？</span></div>
-      <div><b>担当</b><span>だれが持つ？</span></div>
-      <div class="w4"><b>段取り</b><span>本番から逆に並べる（付箋1枚＝作業1つ）</span>
-        <div class="timeline"><p class="end">今日</p><div class="track"><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i></div><p class="end">本番</p></div>
-      </div>
-      <div class="w2"><b>必要なもの</b><span>お金・許可・人</span></div>
-      <div class="first"><b>今すぐ始める<br>最初の一歩</b><span>だれが・今日なにを</span></div>
-      <div><b>確認日</b><span>いつ確かめる？</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-title="発表">
-  <header class="head"><div class="kicker">発表</div><h2>発表（各グループの1年生）</h2></header>
-  <div class="body cols-2">
-    <div>
-      <div class="label">進め方</div>
-      <ol class="flow">
-        <li>ボードを前へ。1グループ目の面を見せる</li>
-        <li>1年生が発表する</li>
-        <li>聞く側は付箋に「いいね」「もっとこうしたら」を1枚ずつ書いて貼る</li>
-        <li>ボードを裏返して、2グループ目へ</li>
-      </ol>
-    </div>
-    <div class="card">
-      <div class="label">話すこと（企画シートの順）</div>
-      <ul class="check"><li>企画名</li><li>だれに・目標の数</li><li>やること・本番の日</li><li>担当・段取り・必要なもの</li><li>今すぐ始める「最初の一歩」</li></ul>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-title="最初の一歩">
-  <header class="head"><div class="kicker">まとめ</div><h2>今すぐ始める「最初の一歩」</h2></header>
-  <div class="body">
-    <div class="cols-2">
-      <div class="card group">
-        <div class="group-name">Aグループ</div>
-        <div class="fs-row"><b>企画名</b><span class="edit" data-key="fa_name" data-single data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>最初の一歩</b><span class="edit" data-key="fa_step" data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>だれが</b><span class="edit" data-key="fa_who" data-single data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>確認日</b><span class="edit" data-key="fa_check" data-single data-ph="（記入）"></span></div>
-      </div>
-      <div class="card group b">
-        <div class="group-name">Bグループ</div>
-        <div class="fs-row"><b>企画名</b><span class="edit" data-key="fb_name" data-single data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>最初の一歩</b><span class="edit" data-key="fb_step" data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>だれが</b><span class="edit" data-key="fb_who" data-single data-ph="（記入）"></span></div>
-        <div class="fs-row"><b>確認日</b><span class="edit" data-key="fb_check" data-single data-ph="（記入）"></span></div>
-      </div>
-    </div>
-    <p class="thanks">ボードの写真は、今日中に全員へ送ります。おつかれさまでした！</p>
-  </div>
+<section class="slide divider" data-title="発表">
+  <h2>発表</h2>
 </section>
 
 <div id="foot">
-  <span>水泳部 勧誘部隊 ブレインストーミング</span>
   <span class="navs"><button type="button" id="helpBtn" title="操作方法（?）">?</button><button type="button" id="prevBtn" aria-label="前のページ">&lsaquo;</button><span id="pageno"></span><button type="button" id="nextBtn" aria-label="次のページ">&rsaquo;</button></span>
 </div>
 <div id="prog"></div>
+<svg id="swimmer" style="color:#0077b6;--wave:#00a6cc" aria-hidden="true"><use href="#sw"/></svg>
 <div id="badge" hidden role="button" tabindex="0" title="タイマーのページへ戻る"></div>
 <div id="banner" aria-live="polite"></div>
 <div id="help" role="dialog" aria-label="操作方法">
@@ -541,8 +373,8 @@ body.is-title #foot,body.is-title #prog{display:none}
       <tr><td><kbd>F</kbd></td><td>全画面</td></tr>
       <tr><td><kbd>?</kbd></td><td>この画面を開く / 閉じる</td></tr>
     </table>
-    <p>名前や数字は、クリックすると書きかえられます。書いた内容とタイマーは、このブラウザに残ります。</p>
-    <div class="help-btns"><button type="button" id="fsBtn">全画面にする</button><button type="button" id="clearAll">入力とタイマーを消す</button><button type="button" id="closeHelp">閉じる</button></div>
+    <p>グループ分けの結果とタイマーは、このブラウザに残ります。</p>
+    <div class="help-btns"><button type="button" id="fsBtn">全画面にする</button><button type="button" id="clearAll">グループ分けとタイマーを消す</button><button type="button" id="closeHelp">閉じる</button></div>
   </div>
 </div>
 </div>
@@ -553,14 +385,14 @@ body.is-title #foot,body.is-title #prog{display:none}
   const STORE = 'swimRecruitBrainstorm.v1';
   const MAX_AGE = 3 * 60 * 60 * 1000;
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), pageno = $('pageno'), prog = $('prog'), badge = $('badge'), banner = $('banner'), help = $('help');
+  const stage = $('stage'), pageno = $('pageno'), swimmer = $('swimmer'), badge = $('badge'), banner = $('banner'), help = $('help');
   const slides = [...document.querySelectorAll('.slide')];
   const timers = new Map();
   let cur = 0;
 
   let db = {};
   try { db = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { db = {}; }
-  db.fields = db.fields || {}; db.timers = db.timers || {};
+  db.timers = db.timers || {};
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
 
   function fit() {
@@ -571,27 +403,6 @@ body.is-title #foot,body.is-title #prog{display:none}
   }
   addEventListener('resize', fit); fit();
 
-  // 書きかえられる欄（名前・数字）。このブラウザに残る
-  const edits = [...document.querySelectorAll('.edit')];
-  const syncs = [...document.querySelectorAll('.sync')];
-  const setKey = (k, v, src) => {
-    edits.forEach(e => { if (e !== src && e.dataset.key === k) e.textContent = v; });
-    syncs.forEach(s => { if (s.dataset.key === k) s.textContent = v; });
-  };
-  edits.forEach(el => {
-    el.contentEditable = 'true'; el.spellcheck = false;
-    if (Object.prototype.hasOwnProperty.call(db.fields, el.dataset.key)) el.textContent = db.fields[el.dataset.key];
-    el.addEventListener('input', () => {
-      let v = el.innerText.replace(/\n+$/, '');
-      if (!v.trim()) { el.innerHTML = ''; v = ''; }
-      db.fields[el.dataset.key] = v; save(); setKey(el.dataset.key, v, el);
-    });
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Escape' || (e.key === 'Enter' && el.hasAttribute('data-single') && !e.isComposing)) { e.preventDefault(); el.blur(); }
-    });
-    el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
-  });
-  syncs.forEach(s => { const e = edits.find(x => x.dataset.key === s.dataset.key); if (e) s.textContent = e.textContent; });
 
   // 音（ステップが変わるときと、終わったとき）
   let actx = null, soundOn = db.sound !== false;
@@ -751,7 +562,7 @@ body.is-title #foot,body.is-title #prog{display:none}
     s.classList.add('active'); s.removeAttribute('aria-hidden');
     document.body.classList.toggle('is-title', s.classList.contains('title-slide'));
     pageno.textContent = `${cur + 1} / ${slides.length}`;
-    prog.style.width = cur / (slides.length - 1) * 100 + '%';
+    swimmer.style.left = 96 + (1480 - 96) * cur / (slides.length - 1) + 'px';
     const t = timers.get(cur);
     if (t) { if (t.done && !t.ack) { t.ack = true; t.persist(); } t.render(); }
     try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
@@ -812,7 +623,7 @@ body.is-title #foot,body.is-title #prog{display:none}
   $('closeHelp').onclick = () => toggleHelp(false);
   $('fsBtn').onclick = toggleFS;
   $('clearAll').onclick = () => {
-    if (!confirm('入力した名前・数字と、タイマーをすべて消しますか？')) return;
+    if (!confirm('グループ分けの結果と、タイマーをすべて消しますか？')) return;
     try { localStorage.removeItem(STORE); } catch (e) {}
     location.reload();
   };
@@ -824,6 +635,33 @@ body.is-title #foot,body.is-title #prog{display:none}
   let idleT = 0;
   const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); };
   addEventListener('mousemove', wake); wake();
+
+  // グループ分けのシャッフル（APART の2人は必ず別のグループにする）
+  const PEOPLE = ['鳴島', '浦澤', '田中', '林', '木村', '嶋田', '須田', '上田'];
+  const APART = [['鳴島', '浦澤'], ['林', '嶋田']];
+  const listA = document.querySelector('.members[data-group="A"]'), listB = document.querySelector('.members[data-group="B"]');
+  const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function makeGroups() {
+    for (let n = 0; n < 10000; n++) {
+      const s = mix(PEOPLE), A = s.slice(0, 4), B = s.slice(4);
+      if (APART.every(([x, y]) => A.includes(x) !== A.includes(y))) return { A, B };
+    }
+    return null;
+  }
+  const showGroups = g => [[listA, 'A'], [listB, 'B']].forEach(([ul, k]) => [...ul.children].forEach((li, i) => { li.textContent = g ? g[k][i] : '？'; }));
+  showGroups(db.groups);
+  $('shuffleBtn').onclick = () => {
+    const btn = $('shuffleBtn'), final = makeGroups();
+    if (!final) return;
+    const spins = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 14;
+    btn.disabled = true; listA.classList.add('rolling'); listB.classList.add('rolling');
+    let k = 0;
+    (function spin() {
+      if (k < spins) { k++; showGroups(makeGroups()); setTimeout(spin, 60 + k * 8); return; }
+      showGroups(final); db.groups = final; save(); btn.disabled = false;
+      [listA, listB].forEach(ul => { ul.classList.remove('rolling', 'flash'); void ul.offsetWidth; ul.classList.add('flash'); });
+    })();
+  };
 
   slides.forEach((s, i) => { s.setAttribute('aria-hidden', 'true'); if (s.classList.contains('gw')) timers.set(i, new Timer(s, i)); });
   const h = parseInt(location.hash.slice(1), 10);
