@@ -15,6 +15,7 @@
   --num:"Helvetica Neue",Arial,"Noto Sans",sans-serif;
 }
 *{box-sizing:border-box}
+html{touch-action:pan-y pinch-zoom}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a1a26}
 body{font-family:var(--font);color:var(--ink);line-height:1.4;-webkit-font-smoothing:antialiased}
 body.idle{cursor:none}
@@ -763,6 +764,25 @@ body.is-title #foot,body.is-title #prog{display:none}
     if (!(d.fullscreenElement || d.webkitFullscreenElement)) (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
     else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   }
+
+  let swipeStart = null;
+  document.addEventListener('touchstart', e => {
+    swipeStart = e.touches.length === 1 && !help.classList.contains('show')
+      && !e.target.closest('input, textarea, select, [contenteditable]')
+      && !(window.visualViewport?.scale > 1) ? e.touches[0] : null;
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { swipeStart = null; });
+  document.addEventListener('touchend', e => {
+    const start = swipeStart;
+    swipeStart = null;
+    if (!start || e.touches.length || help.classList.contains('show')) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    if (e.cancelable) e.preventDefault();
+    go(cur + (dx < 0 ? 1 : -1));
+  }, { passive: false });
 
   document.addEventListener('keydown', e => {
     const tg = e.target;
