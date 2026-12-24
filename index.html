@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>勧誘部隊 ブレインストーミング</title>
+<style>
+:root{
+  --navy:#0f2a3f;--ink:#1b3347;--muted:#5d7385;--faint:#9aaebd;--line:#d3e2ec;
+  --blue:#0077b6;--blue-d:#005b8f;--aqua:#00a6cc;--aqua-s:#e2f4fa;--paper:#f4f9fc;
+  --amber:#b45f00;--amber-s:#fff3d6;--red:#d62828;--red-s:#fde7e7;--green:#13803b;
+  --y:#fde68a;--y-e:#d9a400;--b:#bfdbfe;--b-e:#3b82f6;--p:#fbcfe8;--p-e:#d63384;
+  --font:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo","Yu Gothic","YuGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  --num:"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a1a26}
+body{font-family:var(--font);color:var(--ink);line-height:1.4;-webkit-font-smoothing:antialiased}
+body.idle{cursor:none}
+button{font-family:var(--font);cursor:pointer}
+p{margin:0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#fff;overflow:hidden}
+.slide{position:absolute;inset:0;padding:60px 96px 118px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+.slide.active{opacity:1;visibility:visible}
+.head{flex:none;margin-bottom:34px}
+.kicker{font-size:26px;font-weight:700;color:var(--aqua);letter-spacing:.08em}
+.head h2{margin:6px 0 0;font-size:62px;line-height:1.2;font-weight:800;color:var(--navy)}
+.body{flex:1;min-height:0}
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:24px;padding:28px 36px}
+.label{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:800;color:var(--blue);margin-bottom:14px}
+.label::before{content:"";flex:none;width:10px;height:30px;border-radius:5px;background:var(--aqua)}
+.big{font-size:44px;line-height:1.5;font-weight:800;color:var(--navy)}
+ul.goal,ul.dots,ul.check,ul.legend,ul.members{margin:0;padding:0;list-style:none}
+ul.goal li,ul.dots li{position:relative;padding-left:44px;font-size:36px;line-height:1.5;margin:8px 0}
+ul.goal li::before,ul.dots li::before{content:"";position:absolute;left:6px;top:.5em;width:18px;height:18px;border-radius:50%;background:var(--aqua)}
+ol.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+ol.rules li{counter-increment:r;display:grid;grid-template-columns:56px 1fr;column-gap:22px;padding:18px 0;border-top:2px dashed var(--line)}
+ol.rules li:first-child{border-top:0;padding-top:4px}
+ol.rules li::before{content:counter(r);grid-row:span 2;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;font:800 32px/56px var(--num);text-align:center;margin-top:2px}
+ol.rules b{font-size:40px;line-height:1.35;color:var(--navy)}
+ol.rules span{font-size:29px;line-height:1.45;color:var(--muted);margin-top:4px}
+ol.agenda{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:1500px}
+ol.agenda li{display:flex;align-items:center;gap:26px;height:80px;padding:0 30px;border-radius:18px;font-size:36px;font-weight:700;color:var(--navy)}
+ol.agenda time{flex:none;width:110px;font:800 40px var(--num);color:var(--blue);font-variant-numeric:tabular-nums}
+ol.agenda li.gw{background:var(--aqua-s)}
+ol.agenda .tag{font:800 28px var(--num);background:var(--blue);color:#fff;border-radius:10px;padding:4px 14px}
+ol.agenda .who{margin-left:auto;font-size:28px;font-weight:700;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:4px 22px;background:#fff}
+ol.agenda li.end{color:var(--muted)}
+ol.agenda li.end time{color:var(--faint)}
+.group{padding:30px 40px}
+.group-name{display:flex;align-items:center;gap:20px;font-size:48px;font-weight:800;color:var(--navy);margin-bottom:18px}
+.group-name small{font-size:28px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:4px 20px}
+.group.b .group-name small{background:var(--aqua)}
+ul.members{display:grid;gap:14px}
+ul.members li{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 24px;min-height:82px}
+ul.members li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--line)}
+ul.members .edit{flex:1}
+.note-line{margin-top:30px;font-size:28px;color:var(--muted)}
+.edit{outline:none;border-radius:8px;min-width:2em;white-space:pre-wrap;display:inline-block}
+.edit.inline{display:inline;min-width:0}
+body:not(.idle) .edit:hover{box-shadow:inset 0 0 0 2px var(--line)}
+.edit:focus{box-shadow:inset 0 0 0 3px var(--aqua)!important;background:#fff}
+.edit:empty::before{content:attr(data-ph);color:#a9b8c4}
+.board{border:8px solid var(--navy);border-radius:18px;background:#fff;display:grid;grid-template-columns:1fr 1fr;height:460px}
+.board .half{padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.board .half+.half{border-left:4px dashed var(--line)}
+.board .half>b{font-size:34px;color:var(--navy)}
+.gwbox{width:100%;font-size:30px;font-weight:800;border-radius:14px;padding:16px 12px;color:var(--navy)}
+.gwbox.y{background:var(--y);border:3px solid var(--y-e)}
+.gwbox.bl{background:var(--b);border:3px solid var(--b-e)}
+.gwbox.vote{background:#fff;border:3px solid var(--red)}
+.gwbox.frame{background:#fff;border:3px solid var(--navy)}
+.board .arrow{font-size:28px;color:var(--faint);line-height:1}
+.legs{display:flex;justify-content:space-between;padding:0 90px}
+.legs i{width:14px;height:44px;background:var(--navy);border-radius:0 0 6px 6px}
+.caption{font-size:30px;font-weight:700;color:var(--muted);text-align:center;margin-top:10px}
+.note{display:inline-block;flex:none;width:44px;height:44px;border-radius:4px;vertical-align:middle;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.note.yellow{background:var(--y);border:2px solid var(--y-e)}
+.note.blue{background:var(--b);border:2px solid var(--b-e)}
+.note.pink{background:var(--p);border:2px solid var(--p-e)}
+.note.sm{width:28px;height:28px;margin:0 8px 4px 2px}
+ul.legend{display:grid;gap:16px}
+ul.legend li{display:flex;align-items:center;gap:20px;font-size:36px}
+ul.legend b{display:inline-block;min-width:3.2em;color:var(--navy)}
+.tablewrap{border:2px solid var(--line);border-radius:22px;overflow:hidden}
+table.gap{border-collapse:collapse;width:100%;font-size:40px;font-weight:700;color:var(--navy)}
+table.gap th,table.gap td{padding:20px 28px;text-align:center;border-bottom:2px solid var(--line)}
+table.gap tr:last-child>*{border-bottom:0}
+table.gap thead th{font-size:30px;color:var(--muted);background:var(--paper)}
+table.gap tbody th{font-size:34px;color:#fff;background:var(--blue);width:200px}
+table.gap .diff{color:var(--red)}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.how-grid>div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 22px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.how-grid b{font-size:30px;color:var(--blue)}
+.how-grid .edit{display:block;font-size:30px;line-height:1.45;min-height:1.45em}
+.gw .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.gw-no{display:inline-block;font:800 44px/1.2 var(--num);background:var(--blue);color:#fff;border-radius:14px;padding:4px 18px;margin-right:22px;vertical-align:6px}
+.chips{display:flex;gap:12px;justify-content:flex-end;padding-bottom:10px}
+.chip{font-size:26px;font-weight:700;color:var(--blue-d);background:var(--aqua-s);border-radius:999px;padding:8px 20px;white-space:nowrap}
+.chip.dark{background:var(--navy);color:#fff}
+.gw-body{display:grid;grid-template-columns:1fr 640px;gap:44px;align-items:start}
+.gw-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.odai{background:var(--navy);color:#fff;border-radius:24px;padding:22px 34px 24px}
+.odai .label{color:#8fe3f7;margin-bottom:8px}
+.odai .label::before{background:#8fe3f7}
+.odai p{font-size:46px;font-weight:800;line-height:1.4}
+.odai p small{display:block;font-size:30px;font-weight:700;color:#bfeaf6;margin-top:4px}
+.hints{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.hints>span{font-size:26px;font-weight:800;color:var(--amber);margin-right:4px}
+.hints em{font-style:normal;font-size:26px;font-weight:700;background:var(--amber-s);border-radius:12px;padding:6px 16px;color:#6b4200}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+ol.steps>li{display:grid;grid-template-columns:112px 1fr;gap:20px;align-items:start;border:2px solid var(--line);border-radius:18px;padding:16px 22px;background:#fff;transition:background .2s,border-color .2s,opacity .2s}
+ol.steps .min{font:800 30px/1.5 var(--num);text-align:center;background:var(--paper);border-radius:12px;color:var(--blue)}
+ol.steps .txt{font-size:32px;line-height:1.45;font-weight:700;color:var(--navy)}
+ol.steps .txt small{display:block;font-size:25px;font-weight:500;color:var(--muted);margin-top:2px}
+ol.steps>li.active{border-color:var(--aqua);background:var(--aqua-s);box-shadow:0 0 0 4px rgba(0,166,204,.18)}
+ol.steps>li.active .min{background:var(--aqua);color:#fff}
+ol.steps>li.done{opacity:.5}
+ol.steps>li.done .min{background:var(--green);color:#fff}
+.rounds{display:inline-flex;gap:10px;margin-left:16px;vertical-align:2px}
+.rounds i{width:24px;height:24px;border-radius:50%;border:3px solid var(--b-e);background:#fff}
+.rounds i.on{background:var(--b-e)}
+.rounds i.now{box-shadow:0 0 0 5px rgba(59,130,246,.3)}
+.gw-side{display:flex;flex-direction:column;gap:20px}
+.side-card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px 24px 18px}
+.side-card .label{font-size:24px;margin-bottom:10px}
+.side-card .label::before{height:24px}
+table.gap.mini{font-size:26px}
+table.gap.mini th,table.gap.mini td{padding:8px 12px;background:none}
+table.gap.mini th{font-size:24px;color:var(--blue);width:96px;text-align:left}
+.rotate{display:flex;gap:10px}
+.rotate span{flex:1;background:var(--b);border:2px solid var(--b-e);border-radius:10px;text-align:center;font-size:24px;font-weight:800;padding:8px 0;color:#1e3a8a}
+.rotate-cap,.votes-cap{font-size:24px;color:var(--muted);text-align:center;margin-top:10px}
+.votes{display:flex;gap:16px;justify-content:center}
+.votes i{width:44px;height:44px;border-radius:50%;background:var(--red)}
+.linkbtn{font-size:30px;font-weight:800;border:3px solid var(--blue);color:var(--blue);background:#fff;border-radius:18px;padding:16px 22px}
+.timer{background:#fff;border:4px solid var(--navy);border-radius:28px;padding:22px 28px 24px;text-align:center;transition:background .3s,border-color .3s}
+.t-step{display:flex;justify-content:center;align-items:baseline;gap:14px;min-height:46px}
+.t-no{font-size:26px;font-weight:700;color:var(--muted)}
+.t-label{font-size:32px;font-weight:800;color:var(--navy)}
+.t-digits{font:800 168px/1.05 var(--num);font-variant-numeric:tabular-nums;color:var(--navy);margin:4px 0}
+.t-total{font-size:28px;color:var(--muted)}
+.t-total b{font-family:var(--num);color:var(--ink)}
+.t-bar{display:flex;gap:6px;height:18px;margin:16px 0 18px}
+.t-bar .seg{background:var(--line);border-radius:9px;overflow:hidden}
+.t-bar .seg i{display:block;height:100%;width:0;background:var(--aqua)}
+.t-ctrl{display:flex;gap:12px;justify-content:center}
+.t-ctrl+.t-ctrl{margin-top:12px}
+.timer button{font-size:27px;font-weight:800;border-radius:14px;padding:12px 20px;background:var(--paper);color:var(--navy);border:2px solid var(--line)}
+.timer button.t-play{background:var(--blue);border-color:var(--blue);color:#fff;min-width:250px}
+.timer button:disabled{opacity:.45;cursor:default}
+.timer[data-state=paused] .t-digits{color:var(--faint)}
+.timer[data-state=warn]{border-color:var(--amber);background:var(--amber-s)}
+.timer[data-state=warn] .t-digits{color:var(--amber)}
+.timer[data-state=danger]{border-color:var(--red);background:var(--red-s)}
+.timer[data-state=danger] .t-digits{color:var(--red)}
+.timer[data-state=done]{border-color:var(--red);background:var(--red)}
+.timer[data-state=done] .t-digits,.timer[data-state=done] .t-label,.timer[data-state=done] .t-total{color:#fff}
+.timer[data-state=done] .t-main{display:none}
+.timer.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{transform:scale(1)}35%{transform:scale(1.04)}}
+.sheet{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr 1.4fr 1fr;gap:16px;height:100%}
+.sheet>div{border:3px solid var(--navy);border-radius:18px;padding:14px 24px;background:#fff;display:flex;flex-direction:column}
+.sheet b{font-size:34px;line-height:1.3;color:var(--navy)}
+.sheet span{font-size:26px;color:var(--muted);margin-top:4px}
+.sheet .w2{grid-column:span 2}
+.sheet .w4{grid-column:span 4}
+.sheet .first{background:var(--aqua-s);border-color:var(--aqua)}
+.timeline{flex:1;display:flex;align-items:center;gap:24px}
+.timeline .end{font-size:30px;font-weight:800;color:var(--navy);margin:0}
+.timeline .track{flex:1;display:flex;justify-content:space-around;align-items:flex-end;border-bottom:4px dashed var(--line);padding-bottom:10px}
+.timeline .note{width:76px;height:58px}
+ol.flow{list-style:none;margin:0;padding:0;counter-reset:f;display:flex;flex-direction:column;gap:16px}
+ol.flow li{counter-increment:f;display:flex;align-items:center;gap:22px;font-size:36px;line-height:1.45;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 26px}
+ol.flow li::before{content:counter(f);flex:none;width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font:800 32px/60px var(--num);text-align:center}
+ul.check li{display:flex;align-items:center;gap:18px;font-size:36px;font-weight:700;color:var(--navy);padding:14px 0;border-top:2px dashed var(--line)}
+ul.check li:first-child{border-top:0}
+ul.check li::before{content:"";flex:none;width:34px;height:34px;border:4px solid var(--aqua);border-radius:8px;background:#fff}
+.fs-row{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:baseline;padding:14px 0;border-top:2px dashed var(--line)}
+.fs-row b{font-size:28px;color:var(--blue)}
+.fs-row .edit{display:block;font-size:34px;font-weight:700;line-height:1.45;color:var(--navy)}
+.thanks{margin-top:34px;text-align:center;font-size:38px;font-weight:800;color:var(--navy)}
+#foot{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:space-between;align-items:center;font-size:22px;color:var(--faint);z-index:5}
+#foot .navs{display:flex;align-items:center;gap:14px}
+#foot button{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--muted);font:800 26px/1 var(--num);transition:opacity .3s}
+body.idle #foot button{opacity:0}
+#pageno{font-family:var(--num);font-variant-numeric:tabular-nums;min-width:90px;text-align:center}
+#prog{position:absolute;left:0;bottom:0;height:8px;width:0;background:linear-gradient(90deg,var(--blue),var(--aqua));transition:width .3s;z-index:5}
+body.is-title #foot,body.is-title #prog{display:none}
+#badge{position:absolute;top:24px;right:28px;z-index:20;display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;border-radius:999px;padding:10px 14px 10px 26px;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#badge[hidden]{display:none}
+#badge .b-step{font-weight:700;opacity:.85}
+#badge .b-time{font:800 32px var(--num);font-variant-numeric:tabular-nums}
+#badge .b-go{font-size:22px;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 14px}
+#badge[data-state=warn]{background:var(--amber)}
+#badge[data-state=done]{background:var(--red)}
+#banner{position:absolute;left:50%;top:22px;transform:translate(-50%,-160%);z-index:30;background:var(--aqua);color:#fff;font-size:44px;font-weight:800;border-radius:24px;padding:18px 48px;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:transform .35s ease;white-space:nowrap;pointer-events:none}
+#banner.show{transform:translate(-50%,0)}
+#banner.end{background:var(--red)}
+#help{position:absolute;inset:0;z-index:40;background:rgba(10,26,38,.72);display:none;align-items:center;justify-content:center}
+#help.show{display:flex}
+#help .box{background:#fff;border-radius:28px;padding:40px 56px;width:1180px;font-size:30px;color:var(--ink)}
+#help h3{margin:0 0 18px;font-size:44px;color:var(--navy)}
+#help table{width:100%;border-collapse:collapse;margin-bottom:20px}
+#help td{padding:10px 8px;border-bottom:2px solid var(--line)}
+#help td:first-child{width:46%;white-space:nowrap}
+#help kbd{font:800 26px var(--num);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:2px 12px}
+#help p{font-size:26px;color:var(--muted)}
+.help-btns{display:flex;gap:16px;justify-content:flex-end;margin-top:24px}
+.help-btns button{font-size:28px;font-weight:800;border-radius:14px;padding:12px 24px;border:2px solid var(--line);background:var(--paper);color:var(--navy)}
+.help-btns #clearAll{color:var(--red);border-color:#f3c1c1}
+.title-slide{justify-content:center;padding:0 150px 200px;background:linear-gradient(180deg,#fff 0%,#eaf7fc 100%)}
+.title-kicker{font-size:38px;font-weight:800;color:var(--aqua);letter-spacing:.14em}
+.title-slide h1{margin:18px 0 30px;font-size:112px;line-height:1.2;font-weight:900;color:var(--navy)}
+.title-sub{font-size:46px;font-weight:700;color:var(--blue)}
+.title-by{font-size:34px;color:var(--muted);margin-top:22px}
+.waves{position:absolute;left:0;bottom:0;width:100%;height:260px}
+@media (prefers-reduced-motion:reduce){.slide,#banner,#prog,.timer{transition:none}.timer.flash{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide title-slide" data-title="表紙">
+  <div class="title-kicker">水泳部 勧誘部隊</div>
+  <h1>今シーズンの<br>勧誘企画をつくろう</h1>
+  <p class="title-sub">ブレインストーミング（2時間）</p>
+  <p class="title-by">進行：今井</p>
+  <svg class="waves" viewBox="0 0 1920 260" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120 C240 60 480 180 720 120 S1200 60 1440 120 S1800 180 1920 120 V260 H0 Z" fill="#c9eef8"/>
+    <path d="M0 170 C260 110 520 230 780 170 S1300 110 1560 170 S1820 220 1920 180 V260 H0 Z" fill="#5cc8e6"/>
+    <path d="M0 215 C300 175 600 255 900 215 S1500 175 1920 215 V260 H0 Z" fill="#0077b6"/>
+  </svg>
+</section>
+
+<section class="slide" data-title="目的とルール">
+  <header class="head"><div class="kicker">はじめに</div><h2>今日の目的とルール</h2></header>
+  <div class="body cols-2">
+    <div class="stack">
+      <div class="card">
+        <div class="label">目的</div>
+        <p class="big">1年生が中心となって、今シーズン（<span class="edit inline" data-key="deadline" data-single>〇月</span>まで）に実行する勧誘企画を考え、行動に移せる状態にする</p>
+      </div>
+      <div class="card">
+        <div class="label">今日のゴール</div>
+        <ul class="goal">
+          <li>勧誘企画 2つ（各グループ1つ）</li>
+          <li>それぞれの実行計画（だれが・何を・いつまでに）</li>
+          <li>今すぐ始める「最初の一歩」</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">ルール</div>
+      <ol class="rules">
+        <li><b>他人の意見を否定しない</b><span>心配は「どうしたらできる？」で伝える</span></li>
+        <li><b>積極的に発言する</b><span>思いつきでOK。自分で付箋に書く</span></li>
+        <li><b>分からないことは、すぐ聞く</b><span>質問も大事な発言</span></li>
+        <li><b>今日はみんな平等</b><span>先輩は後輩に、後輩は先輩に遠慮しない</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="今日の流れ">
+  <header class="head"><div class="kicker">はじめに</div><h2>今日の流れ（2時間）</h2></header>
+  <div class="body">
+    <ol class="agenda">
+      <li><time>0:00</time>はじめに（目的・やること・ルール・グループ分け）</li>
+      <li><time>0:10</time>目標と現状<span class="who">2年リーダー</span></li>
+      <li class="gw"><time>0:25</time><span class="tag">GW1</span>何が足りない？</li>
+      <li class="gw"><time>0:45</time><span class="tag">GW2</span>課題と解決アイデア</li>
+      <li class="gw"><time>1:05</time><span class="tag">GW3</span>やってみたい案を選ぶ</li>
+      <li class="gw"><time>1:15</time><span class="tag">GW4</span>実現プランをつくる</li>
+      <li><time>1:45</time>発表<span class="who">各グループの1年生</span></li>
+      <li class="end"><time>2:00</time>おわり</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide" data-title="グループ分け">
+  <header class="head"><div class="kicker">はじめに</div><h2>グループ分け</h2></header>
+  <div class="body">
+    <div class="cols-2">
+      <div class="card group">
+        <div class="group-name">Aグループ<small>ボードの表</small></div>
+        <ul class="members">
+          <li><span class="edit" data-key="ga1" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="ga2" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="ga3" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="ga4" data-single data-ph="（名前）"></span></li>
+        </ul>
+      </div>
+      <div class="card group b">
+        <div class="group-name">Bグループ<small>ボードの裏</small></div>
+        <ul class="members">
+          <li><span class="edit" data-key="gb1" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="gb2" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="gb3" data-single data-ph="（名前）"></span></li>
+          <li><span class="edit" data-key="gb4" data-single data-ph="（名前）"></span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note-line">くじで決めるとき：リーダー用（A・B）／2年用（A・B）／1年用（A・A・B・B）の3種類に分けて引く</p>
+  </div>
+</section>
+
+<section class="slide" data-title="ボードと付箋">
+  <header class="head"><div class="kicker">はじめに</div><h2>ボードと付箋の使い方</h2></header>
+  <div class="body cols-2">
+    <div>
+      <div class="board">
+        <div class="half"><b>左半分</b><div class="gwbox y">GW1　足りないもの</div><div class="arrow">▼</div><div class="gwbox frame">GW4　企画シート</div></div>
+        <div class="half"><b>右半分</b><div class="gwbox bl">GW2　アイデア（4列）</div><div class="arrow">▼</div><div class="gwbox vote">GW3　投票</div></div>
+      </div>
+      <div class="legs"><i></i><i></i></div>
+      <p class="caption">Aグループは表、Bグループは裏を使う</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="label">付箋の色</div>
+        <ul class="legend">
+          <li><i class="note yellow"></i><span><b>黄</b>足りないもの（GW1）</span></li>
+          <li><i class="note blue"></i><span><b>青</b>アイデア（GW2）</span></li>
+          <li><i class="note pink"></i><span><b>ピンク</b>段取り（GW4）</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="label">書き方</div>
+        <ul class="dots"><li>1枚に1つ</li><li>太く、短く書く</li><li>書くのは手元。貼るときだけボードへ</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="目標と現状">
+  <header class="head"><div class="kicker">2年リーダー</div><h2>目標と現状</h2></header>
+  <div class="body stack">
+    <div class="tablewrap">
+      <table class="gap">
+        <thead><tr><th></th><th>目標</th><th>現状</th><th>差</th></tr></thead>
+        <tbody>
+          <tr><th>チーム</th><td><span class="edit" data-key="team_goal" data-single>総合8位以上</span></td><td><span class="edit" data-key="team_now" data-single>総合15位</span></td><td class="diff"><span class="edit" data-key="team_gap" data-single>▲7位（あと100点）</span></td></tr>
+          <tr><th>勧誘</th><td><span class="edit" data-key="rec_goal" data-single>4人/年 合格</span></td><td><span class="edit" data-key="rec_now" data-single>1人</span></td><td class="diff"><span class="edit" data-key="rec_gap" data-single>▲3人</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="label">今の勧誘のやり方</div>
+      <div class="how-grid">
+        <div><b>いつ</b><span class="edit" data-key="how_when" data-ph="（記入）"></span></div>
+        <div><b>だれに</b><span class="edit" data-key="how_who" data-ph="（記入）"></span></div>
+        <div><b>何を</b><span class="edit" data-key="how_what" data-ph="（記入）"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW1" data-gw="GW1" data-phases='[{"m":5,"t":"黙って書く","s":0},{"m":10,"t":"読み上げて貼る","s":1},{"m":5,"t":"囲んで名前をつける","s":2}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW1</span>何が足りない？</h2></div>
+    <div class="chips"><span class="chip dark">20分</span><span class="chip">付箋ブレスト → 仲間分け</span><span class="chip">ボードの左半分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>目標との差を埋めるには、何が足りない？</p></div>
+      <div class="hints"><span>ヒント</span><em>どんな選手が足りない？</em><em>高校生に何が届いていない？</em><em>自分が高校生のとき、何で決めた？</em></div>
+      <ol class="steps">
+        <li><span class="min">5分</span><span class="txt">黙って<i class="note yellow sm"></i>黄色の付箋に書く<small>1枚に1つ・1人6枚以上</small></span></li>
+        <li><span class="min">10分</span><span class="txt">1人1枚ずつ読み上げて、左半分に貼る<small>似たものは近くに・思いついたら足す</small></span></li>
+        <li><span class="min">5分</span><span class="txt">似たもの同士を囲んで、名前をつける</span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+      <div class="side-card">
+        <div class="label">目標との差</div>
+        <table class="gap mini"><tbody>
+          <tr><th>チーム</th><td class="sync" data-key="team_goal"></td><td class="sync diff" data-key="team_gap"></td></tr>
+          <tr><th>勧誘</th><td class="sync" data-key="rec_goal"></td><td class="sync diff" data-key="rec_gap"></td></tr>
+        </tbody></table>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW2" data-gw="GW2" data-phases='[{"m":2,"t":"課題を書く","s":0},{"m":3,"t":"1回目","s":1,"r":1,"say":"スタート！ 1回目"},{"m":3,"t":"2回目","s":1,"r":2,"say":"右の列へ移動！ 2回目"},{"m":3,"t":"3回目","s":1,"r":3,"say":"右の列へ移動！ 3回目"},{"m":3,"t":"4回目：もし1億円あったら？","s":1,"r":4,"say":"右の列へ！ 4回目は「もし1億円あったら？」"},{"m":6,"t":"読み上げ","s":2,"say":"自分の列に戻って、読み上げ"}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW2</span>課題と解決アイデア</h2></div>
+    <div class="chips"><span class="chip dark">20分</span><span class="chip">ブレインライティング</span><span class="chip">ボードの右半分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>足りないものを、勧誘でどう埋める？<small>方法・予算は気にしない</small></p></div>
+      <ol class="steps">
+        <li><span class="min">2分</span><span class="txt">右半分を4列にして、気になる課題を各自1つ、列の一番上に書く<small>かぶってもOK</small></span></li>
+        <li><span class="min">12分</span><span class="txt">3分ごとに右の列へ（4回）<span class="rounds"><i></i><i></i><i></i><i></i></span><small><i class="note blue sm"></i>青の付箋で1〜3枚・のっかりOK・4回目は「もし1億円あったら？」</small></span></li>
+        <li><span class="min">6分</span><span class="txt">自分の列に戻り、1人1分半で読み上げる</span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+      <div class="side-card">
+        <div class="label">列を回る</div>
+        <div class="rotate"><span>列1</span><span>列2</span><span>列3</span><span>列4</span></div>
+        <p class="rotate-cap">3分ごとに右へ（右端の人は左端へ）</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW3" data-gw="GW3" data-phases='[{"m":4,"t":"投票","s":0},{"m":3,"t":"話して選ぶ","s":1},{"m":1,"t":"Aグループの紹介","s":2,"say":"全体で紹介：Aグループ"},{"m":1,"t":"Bグループの紹介","s":2,"say":"全体で紹介：Bグループ"},{"m":1,"t":"かぶりの調整","s":2,"say":"かぶりがあれば調整"}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW3</span>やってみたい案を選ぶ</h2></div>
+    <div class="chips"><span class="chip dark">10分</span><span class="chip">シール投票</span><span class="chip">ボードの右半分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>やってみたい案はどれ？</p></div>
+      <ol class="steps">
+        <li><span class="min">4分</span><span class="txt">1人3票。「やってみたい」案に丸シールを貼る<small>なければペンで●・自分の案でもOK</small></span></li>
+        <li><span class="min">3分</span><span class="txt">票が多い案から話して、1つ以上選ぶ</span></li>
+        <li><span class="min">3分</span><span class="txt">選んだ案を、各グループ1分で全体に紹介<small>かぶったら調整</small></span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+      <div class="side-card">
+        <div class="label">1人3票</div>
+        <div class="votes"><i></i><i></i><i></i></div>
+        <p class="votes-cap">「やってみたい」案に貼る</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="slide gw" data-title="GW4" data-gw="GW4" data-phases='[{"m":5,"t":"枠を描いて、案を小さく","s":0},{"m":15,"t":"枠を埋める","s":1},{"m":5,"t":"最初の一歩を決める","s":2},{"m":5,"t":"発表の準備","s":3}]'>
+  <header class="head">
+    <div><div class="kicker">グループワーク</div><h2><span class="gw-no">GW4</span>実現プランをつくる</h2></div>
+    <div class="chips"><span class="chip dark">30分</span><span class="chip">企画シート</span><span class="chip">ボードの左半分</span></div>
+  </header>
+  <div class="body gw-body">
+    <div class="gw-main">
+      <div class="odai"><div class="label">お題</div><p>選んだ案を、今シーズンにできる形にしよう</p></div>
+      <ol class="steps">
+        <li><span class="min">5分</span><span class="txt">付箋を撮影して端に重ね、企画シートの枠を描く<small>案は「お金をかけず、すぐ始めるなら？」で小さく</small></span></li>
+        <li><span class="min">15分</span><span class="txt">枠を埋める<small><i class="note pink sm"></i>段取りはピンクの付箋に1枚1作業・本番の日から逆に並べる</small></span></li>
+        <li><span class="min">5分</span><span class="txt">今すぐ始める「最初の一歩」を決める<small>だれが・今日なにを</small></span></li>
+        <li><span class="min">5分</span><span class="txt">発表の準備<small>1年生2人で分担</small></span></li>
+      </ol>
+    </div>
+    <aside class="gw-side">
+      <div class="timer"></div>
+      <button type="button" class="linkbtn" data-go="next">企画シートの見本を見る →</button>
+    </aside>
+  </div>
+</section>
+
+<section class="slide" data-title="企画シートの見本">
+  <header class="head"><div class="kicker">GW4</div><h2>企画シートの見本</h2></header>
+  <div class="body">
+    <div class="sheet">
+      <div class="w2"><b>企画名</b><span>ひと言で</span></div>
+      <div><b>だれに</b><span>どんな高校生に？</span></div>
+      <div><b>目標の数</b><span>何人に届ける？</span></div>
+      <div class="w2"><b>やること</b><span>何をする？</span></div>
+      <div><b>本番の日</b><span>いつやる？</span></div>
+      <div><b>担当</b><span>だれが持つ？</span></div>
+      <div class="w4"><b>段取り</b><span>本番から逆に並べる（付箋1枚＝作業1つ）</span>
+        <div class="timeline"><p class="end">今日</p><div class="track"><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i><i class="note pink"></i></div><p class="end">本番</p></div>
+      </div>
+      <div class="w2"><b>必要なもの</b><span>お金・許可・人</span></div>
+      <div class="first"><b>今すぐ始める<br>最初の一歩</b><span>だれが・今日なにを</span></div>
+      <div><b>確認日</b><span>いつ確かめる？</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="発表">
+  <header class="head"><div class="kicker">発表</div><h2>発表（各グループの1年生）</h2></header>
+  <div class="body cols-2">
+    <div>
+      <div class="label">進め方</div>
+      <ol class="flow">
+        <li>ボードを前へ。1グループ目の面を見せる</li>
+        <li>1年生が発表する</li>
+        <li>聞く側は付箋に「いいね」「もっとこうしたら」を1枚ずつ書いて貼る</li>
+        <li>ボードを裏返して、2グループ目へ</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="label">話すこと（企画シートの順）</div>
+      <ul class="check"><li>企画名</li><li>だれに・目標の数</li><li>やること・本番の日</li><li>担当・段取り・必要なもの</li><li>今すぐ始める「最初の一歩」</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="最初の一歩">
+  <header class="head"><div class="kicker">まとめ</div><h2>今すぐ始める「最初の一歩」</h2></header>
+  <div class="body">
+    <div class="cols-2">
+      <div class="card group">
+        <div class="group-name">Aグループ</div>
+        <div class="fs-row"><b>企画名</b><span class="edit" data-key="fa_name" data-single data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>最初の一歩</b><span class="edit" data-key="fa_step" data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>だれが</b><span class="edit" data-key="fa_who" data-single data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>確認日</b><span class="edit" data-key="fa_check" data-single data-ph="（記入）"></span></div>
+      </div>
+      <div class="card group b">
+        <div class="group-name">Bグループ</div>
+        <div class="fs-row"><b>企画名</b><span class="edit" data-key="fb_name" data-single data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>最初の一歩</b><span class="edit" data-key="fb_step" data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>だれが</b><span class="edit" data-key="fb_who" data-single data-ph="（記入）"></span></div>
+        <div class="fs-row"><b>確認日</b><span class="edit" data-key="fb_check" data-single data-ph="（記入）"></span></div>
+      </div>
+    </div>
+    <p class="thanks">ボードの写真は、今日中に全員へ送ります。おつかれさまでした！</p>
+  </div>
+</section>
+
+<div id="foot">
+  <span>水泳部 勧誘部隊 ブレインストーミング</span>
+  <span class="navs"><button type="button" id="helpBtn" title="操作方法（?）">?</button><button type="button" id="prevBtn" aria-label="前のページ">&lsaquo;</button><span id="pageno"></span><button type="button" id="nextBtn" aria-label="次のページ">&rsaquo;</button></span>
+</div>
+<div id="prog"></div>
+<div id="badge" hidden role="button" tabindex="0" title="タイマーのページへ戻る"></div>
+<div id="banner" aria-live="polite"></div>
+<div id="help" role="dialog" aria-label="操作方法">
+  <div class="box">
+    <h3>操作方法</h3>
+    <table>
+      <tr><td><kbd>→</kbd> <kbd>←</kbd>（PageDown / PageUp）</td><td>次 / 前のページ</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>タイマーのスタート / 一時停止（GWのページ）</td></tr>
+      <tr><td><kbd>N</kbd> / <kbd>P</kbd></td><td>次のステップ / 前のステップ</td></tr>
+      <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>今のステップを1分のばす / 縮める</td></tr>
+      <tr><td><kbd>R</kbd></td><td>タイマーをリセット</td></tr>
+      <tr><td><kbd>F</kbd></td><td>全画面</td></tr>
+      <tr><td><kbd>?</kbd></td><td>この画面を開く / 閉じる</td></tr>
+    </table>
+    <p>名前や数字は、クリックすると書きかえられます。書いた内容とタイマーは、このブラウザに残ります。</p>
+    <div class="help-btns"><button type="button" id="fsBtn">全画面にする</button><button type="button" id="clearAll">入力とタイマーを消す</button><button type="button" id="closeHelp">閉じる</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORE = 'swimRecruitBrainstorm.v1';
+  const MAX_AGE = 3 * 60 * 60 * 1000;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), pageno = $('pageno'), prog = $('prog'), badge = $('badge'), banner = $('banner'), help = $('help');
+  const slides = [...document.querySelectorAll('.slide')];
+  const timers = new Map();
+  let cur = 0;
+
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { db = {}; }
+  db.fields = db.fields || {}; db.timers = db.timers || {};
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+    stage.style.left = (innerWidth - 1920 * s) / 2 + 'px';
+    stage.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  // 書きかえられる欄（名前・数字）。このブラウザに残る
+  const edits = [...document.querySelectorAll('.edit')];
+  const syncs = [...document.querySelectorAll('.sync')];
+  const setKey = (k, v, src) => {
+    edits.forEach(e => { if (e !== src && e.dataset.key === k) e.textContent = v; });
+    syncs.forEach(s => { if (s.dataset.key === k) s.textContent = v; });
+  };
+  edits.forEach(el => {
+    el.contentEditable = 'true'; el.spellcheck = false;
+    if (Object.prototype.hasOwnProperty.call(db.fields, el.dataset.key)) el.textContent = db.fields[el.dataset.key];
+    el.addEventListener('input', () => {
+      let v = el.innerText.replace(/\n+$/, '');
+      if (!v.trim()) { el.innerHTML = ''; v = ''; }
+      db.fields[el.dataset.key] = v; save(); setKey(el.dataset.key, v, el);
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape' || (e.key === 'Enter' && el.hasAttribute('data-single') && !e.isComposing)) { e.preventDefault(); el.blur(); }
+    });
+    el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
+  });
+  syncs.forEach(s => { const e = edits.find(x => x.dataset.key === s.dataset.key); if (e) s.textContent = e.textContent; });
+
+  // 音（ステップが変わるときと、終わったとき）
+  let actx = null, soundOn = db.sound !== false;
+  const unlockAudio = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} };
+  const tone = (f, t, d) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.05); };
+  function beep(kind) {
+    if (!soundOn || !actx || actx.state !== 'running') return;
+    const t = actx.currentTime + 0.02;
+    if (kind === 'end') { tone(784, t, 0.3); tone(988, t + 0.35, 0.3); tone(1319, t + 0.7, 0.8); }
+    else { tone(880, t, 0.18); tone(880, t + 0.28, 0.18); }
+  }
+  addEventListener('pointerdown', unlockAudio); addEventListener('keydown', unlockAudio);
+
+  const fmt = (ms, up) => { let s = up ? Math.floor(ms / 1000) : Math.ceil(ms / 1000); if (s < 0) s = 0; return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  let bannerT = 0;
+  function showBanner(text, end) {
+    banner.textContent = text; banner.classList.toggle('end', !!end); banner.classList.add('show');
+    clearTimeout(bannerT); bannerT = setTimeout(() => banner.classList.remove('show'), end ? 6000 : 4000);
+  }
+
+  // GWのタイマー（ステップごとに進む）
+  class Timer {
+    constructor(slide, idx) {
+      this.slide = slide; this.idx = idx; this.id = slide.dataset.gw;
+      this.phases = JSON.parse(slide.dataset.phases).map(p => Object.assign({ ms: p.m * 60000 }, p));
+      this.total = this.phases.reduce((a, p) => a + p.ms, 0);
+      this.steps = [...slide.querySelectorAll('ol.steps > li')];
+      this.rounds = slide.querySelector('.rounds');
+      this.roundStep = this.rounds ? this.steps.findIndex(li => li.contains(this.rounds)) : -1;
+      this.el = slide.querySelector('.timer');
+      this.el.innerHTML = '<div class="t-step"><span class="t-no"></span><span class="t-label"></span></div>' +
+        '<div class="t-digits">00:00</div><div class="t-total"></div>' +
+        '<div class="t-bar">' + this.phases.map(p => `<span class="seg" style="flex:${p.m}"><i></i></span>`).join('') + '</div>' +
+        '<div class="t-ctrl t-main"><button type="button" class="t-play" title="Space"></button><button type="button" class="t-next" title="N">次のステップへ</button></div>' +
+        '<div class="t-ctrl"><button type="button" class="t-minus" title="-">−1分</button><button type="button" class="t-plus" title="+">＋1分</button><button type="button" class="t-reset" title="R">リセット</button><button type="button" class="t-sound"></button></div>';
+      const q = s => this.el.querySelector(s);
+      this.ui = { no: q('.t-no'), label: q('.t-label'), digits: q('.t-digits'), total: q('.t-total'), play: q('.t-play'), next: q('.t-next'), sound: q('.t-sound'), segs: [...this.el.querySelectorAll('.seg i')] };
+      q('.t-play').onclick = () => this.toggle();
+      q('.t-next').onclick = () => this.next();
+      q('.t-minus').onclick = () => this.adjust(-60000);
+      q('.t-plus').onclick = () => this.adjust(60000);
+      q('.t-reset').onclick = () => this.reset();
+      q('.t-sound').onclick = toggleSound;
+      this.clear();
+      const s = db.timers[this.id];
+      if (s && Date.now() - s.saved < MAX_AGE && s.i < this.phases.length) {
+        Object.assign(this, { i: s.i, left: s.left, endAt: s.endAt, running: s.running, done: s.done, doneAt: s.doneAt, startedAt: s.startedAt, ack: s.ack });
+      }
+      this.tick(true);
+    }
+    clear() { Object.assign(this, { i: 0, left: this.phases[0].ms, endAt: 0, running: false, done: false, doneAt: 0, startedAt: 0, ack: true }); }
+    persist() {
+      db.timers[this.id] = { i: this.i, left: this.left, endAt: this.endAt, running: this.running, done: this.done, doneAt: this.doneAt, startedAt: this.startedAt, ack: this.ack, saved: Date.now() };
+      save();
+    }
+    rem() { return this.done ? 0 : this.running ? Math.max(0, this.endAt - Date.now()) : this.left; }
+    start() {
+      if (this.done || this.running) return;
+      timers.forEach(t => { if (t !== this && t.running) t.pause(); });
+      this.running = true; this.endAt = Date.now() + this.left; this.startedAt = Date.now();
+      this.persist(); this.render();
+    }
+    pause() { if (!this.running) return; this.left = Math.max(0, this.endAt - Date.now()); this.running = false; this.persist(); this.render(); }
+    toggle() { if (this.done) return; if (this.running) this.pause(); else this.start(); }
+    jump(i) { this.i = i; this.left = this.phases[i].ms; if (this.running) this.endAt = Date.now() + this.left; }
+    next() {
+      if (this.done) return;
+      if (this.i < this.phases.length - 1) this.jump(this.i + 1);
+      else Object.assign(this, { running: false, done: true, doneAt: Date.now(), left: 0, ack: true });
+      this.persist(); this.render();
+    }
+    prev() {
+      if (this.done) { this.done = false; this.jump(this.phases.length - 1); }
+      else this.jump(Math.max(0, this.i - 1));
+      this.persist(); this.render();
+    }
+    adjust(d) {
+      const now = Date.now();
+      if (this.done) {
+        if (d < 0) return;
+        Object.assign(this, { done: false, i: this.phases.length - 1, running: true, endAt: now + d, startedAt: now, ack: true });
+      } else if (this.running) this.endAt = Math.max(now, this.endAt + d);
+      else this.left = Math.max(1000, this.left + d);
+      this.persist(); this.render();
+    }
+    reset() { this.clear(); this.persist(); this.render(); }
+    tick(silent) {
+      if (!this.running) return;
+      const now = Date.now();
+      let moved = false, finished = false;
+      while (this.endAt <= now) {
+        if (this.i < this.phases.length - 1) { this.i++; this.endAt += this.phases[this.i].ms; moved = true; }
+        else { Object.assign(this, { running: false, done: true, doneAt: this.endAt, left: 0, ack: silent || cur === this.idx }); finished = true; break; }
+      }
+      if (!moved && !finished) return;
+      this.persist();
+      if (silent) return;
+      const here = cur === this.idx;
+      if (finished) { beep('end'); if (here) showBanner(this.id + '　時間です！', true); return; }
+      beep('step');
+      if (here) showBanner(this.phases[this.i].say || '次のステップ：' + this.phases[this.i].t);
+      this.el.classList.remove('flash'); void this.el.offsetWidth; this.el.classList.add('flash');
+    }
+    render() {
+      const now = Date.now(), p = this.phases[this.i], r = this.rem(), u = this.ui;
+      let st;
+      if (this.done) st = 'done';
+      else if (this.running) st = r <= 10000 ? 'danger' : r <= Math.min(60000, p.ms * 0.25) ? 'warn' : 'run';
+      else st = (this.i === 0 && this.left === this.phases[0].ms) ? 'idle' : 'paused';
+      this.el.dataset.state = st;
+      u.no.textContent = this.done ? '' : `ステップ ${p.s + 1} / ${this.steps.length}`;
+      u.label.textContent = this.done ? '時間です' : p.t;
+      u.digits.textContent = this.done ? '+' + fmt(now - this.doneAt, true) : fmt(r);
+      let after = 0;
+      for (let k = this.i + 1; k < this.phases.length; k++) after += this.phases[k].ms;
+      u.total.innerHTML = this.done ? `全体 ${fmt(this.total)} 終了` : `全体 残り <b>${fmt(r + after)}</b> ／ ${fmt(this.total)}`;
+      u.segs.forEach((s, k) => {
+        const f = (this.done || k < this.i) ? 1 : k > this.i ? 0 : 1 - r / this.phases[k].ms;
+        s.style.width = Math.max(0, Math.min(1, f)) * 100 + '%';
+      });
+      u.play.textContent = this.done ? '終了' : this.running ? 'Ⅱ 一時停止' : st === 'idle' ? '▶ スタート' : '▶ 再開';
+      u.play.disabled = u.next.disabled = this.done;
+      u.sound.textContent = soundOn ? '音：オン' : '音：オフ';
+      this.steps.forEach((li, k) => { li.classList.toggle('active', !this.done && k === p.s); li.classList.toggle('done', this.done || k < p.s); });
+      if (this.rounds) [...this.rounds.children].forEach((d, j) => {
+        const n = j + 1, inStep = !this.done && p.s === this.roundStep;
+        d.classList.toggle('on', this.done || p.s > this.roundStep || (inStep && p.r >= n));
+        d.classList.toggle('now', inStep && p.r === n);
+      });
+    }
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn; db.sound = soundOn; save(); unlockAudio();
+    timers.forEach(t => t.render());
+    if (soundOn) setTimeout(() => beep('step'), 60);
+  }
+
+  // ほかのページにいるときは、動いているGWのタイマーを右上に小さく出す
+  function renderBadge() {
+    let b = null;
+    timers.forEach(t => { if (t.idx !== cur && (t.running || (t.done && !t.ack)) && (!b || t.startedAt > b.startedAt)) b = t; });
+    if (!b) { badge.hidden = true; return; }
+    badge.hidden = false; badge.dataset.idx = b.idx;
+    if (b.done) { badge.dataset.state = 'done'; badge.innerHTML = `<span>${b.id}</span><b class="b-time">時間です</b><span class="b-go">戻る</span>`; return; }
+    const r = b.rem(), p = b.phases[b.i];
+    badge.dataset.state = r <= Math.min(60000, p.ms * 0.25) ? 'warn' : 'run';
+    badge.innerHTML = `<span>${b.id}</span><span class="b-step">${p.t}</span><b class="b-time">${fmt(r)}</b><span class="b-go">戻る</span>`;
+  }
+  badge.addEventListener('click', () => go(+badge.dataset.idx));
+
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[cur].classList.remove('active'); slides[cur].setAttribute('aria-hidden', 'true');
+    cur = i;
+    const s = slides[cur];
+    s.classList.add('active'); s.removeAttribute('aria-hidden');
+    document.body.classList.toggle('is-title', s.classList.contains('title-slide'));
+    pageno.textContent = `${cur + 1} / ${slides.length}`;
+    prog.style.width = cur / (slides.length - 1) * 100 + '%';
+    const t = timers.get(cur);
+    if (t) { if (t.done && !t.ack) { t.ack = true; t.persist(); } t.render(); }
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+    renderBadge();
+  }
+
+  const toggleHelp = force => help.classList.toggle('show', force);
+  function toggleFS() {
+    const d = document, el = d.documentElement;
+    if (!(d.fullscreenElement || d.webkitFullscreenElement)) (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  }
+
+  document.addEventListener('keydown', e => {
+    const tg = e.target;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))) return;
+    const t = timers.get(cur), k = e.key;
+    if (help.classList.contains('show') && k !== '?' && k !== 'Escape') return;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') go(cur + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') go(cur - 1);
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(slides.length - 1);
+    else if (k === ' ' || k === 'Spacebar') { if (t) t.toggle(); }
+    else if (k === 'n' || k === 'N') { if (t) t.next(); }
+    else if (k === 'p' || k === 'P') { if (t) t.prev(); }
+    else if (k === 'r' || k === 'R') { if (t) t.reset(); }
+    else if (k === '+' || k === '=' || k === ';') { if (t) t.adjust(60000); }
+    else if (k === '-' || k === '_') { if (t) t.adjust(-60000); }
+    else if (k === 'f' || k === 'F') toggleFS();
+    else if (k === '?' || k === 'h' || k === 'H') toggleHelp();
+    else if (k === 'Escape') toggleHelp(false);
+    else return;
+    e.preventDefault();
+  });
+
+  $('prevBtn').onclick = () => go(cur - 1);
+  $('nextBtn').onclick = () => go(cur + 1);
+  $('helpBtn').onclick = () => toggleHelp(true);
+  $('closeHelp').onclick = () => toggleHelp(false);
+  $('fsBtn').onclick = toggleFS;
+  $('clearAll').onclick = () => {
+    if (!confirm('入力した名前・数字と、タイマーをすべて消しますか？')) return;
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    location.reload();
+  };
+  help.addEventListener('click', e => { if (e.target === help) toggleHelp(false); });
+  document.querySelectorAll('[data-go="next"]').forEach(b => b.addEventListener('click', () => go(cur + 1)));
+  // クリックしたボタンにフォーカスを残さない（Spaceで二重に動かないように）
+  document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
+
+  let idleT = 0;
+  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); };
+  addEventListener('mousemove', wake); wake();
+
+  slides.forEach((s, i) => { s.setAttribute('aria-hidden', 'true'); if (s.classList.contains('gw')) timers.set(i, new Timer(s, i)); });
+  const h = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(h) ? h - 1 : 0);
+  timers.forEach(t => t.render());
+  setInterval(() => {
+    timers.forEach(t => t.tick(false));
+    timers.forEach(t => { if (t.running || t.done || t.idx === cur) t.render(); });
+    renderBadge();
+  }, 250);
+})();
+</script>
+</body>
+</html>
